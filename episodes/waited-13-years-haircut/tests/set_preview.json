@@ -3,7 +3,7 @@
   "fps": 30,
   "size": [1080, 1920],
   "end": 2700,
-  "words": "../voice/words.json",
+  "words": "words_preview.json",
   "captions": false,
   "kit3d": true,
   "face_shadow": false,
@@ -345,14 +345,6 @@
     { "who": "guy",      "at": 2590, "pos": [-7.95, -1.60, 0.0], "view": "front", "dir":  1, "pose": "grip_box",  "face": "smug",      "prop": "controller",   "hand": "R", "visible": true },
     { "who": "wigmaker", "at": 2590, "pos": [-7.15, -1.60, 0.0], "view": "front", "dir":  1, "pose": "hold_out",  "face": "smug",      "prop": "price_tag",    "hand": "R", "visible": true },
     { "who": "guy",      "at": 2650, "pose": "grip_box",  "face": "excited",   "prop": "controller",   "hand": "R" }
-  ],
-  "sentences": [
-    { "words": [0, 32],   "text": "Barbershop 2013 setup",        "subject": "guy",      "show": ["barber", "chair"] },
-    { "words": [33, 66],  "text": "Bedroom and counter bay",      "subject": "guy",      "show": ["boss", "desk", "counter"] },
-    { "words": [67, 102], "text": "Golden sidewalk delays",       "subject": "guy",      "show": ["game_window", "sidewalk"] },
-    { "words": [103, 134],"text": "Midnight launch at game store","subject": "guy",      "show": ["game_window", "midnight_clock"] },
-    { "words": [135, 170],"text": "Midnight haircut in barbershop","subject": "barber",  "show": ["guy", "chair", "braid"] },
-    { "words": [171, 204],"text": "Wig atelier valuation",        "subject": "wigmaker", "show": ["guy", "bench", "wig_stand"] }
   ],
   "fx": [
     { "at": 45,   "kind": "glint", "on": "barber" },

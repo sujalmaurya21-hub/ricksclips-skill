@@ -1,35 +1,48 @@
-// Held 3D Prop Builders for "He Waited 13 Years For A Haircut" (Stage 3)
+// Held 3D Prop Builders for "He Waited 13 Years For A Haircut" (Stage 3 Fix Round)
 // Exact held3d builder signature (templates/threejs_film/README.md line 50):
 //   (THREE, opts) -> { group, grip, tip, ...anchors }   (anchors are THREE.Vector3 in group-local coords)
 //   Two-hand `box` kinds export `grip_left` and `grip_right` (THREE.Vector3).
+//   film.js line 146 calls: fn(THREE, { inHand: true, toon: toonMat, ...(hd.opts || {}), ...extra })
 //
 // Rules followed:
+//   - Browser ES module safety: ZERO global THREE references; every helper receives `THREE` as an argument.
+//   - Material discipline: `opts.toon(col, toonExtra)` ONLY receives valid THREE.MeshToonMaterial properties
+//     (map, transparent, opacity, side, depthWrite) — NEVER `roughness` or `metalness`. True metallic parts
+//     explicitly construct `new THREE.MeshStandardMaterial({ color, metalness, roughness })`.
 //   - Hard Rule No. 2: 5 specific details on EVERY held prop (listed per builder below).
 //   - SI-A4: sized cleanly for held3d scale 1.6-2.5 on 9:16 mobile screens.
 //   - LOOK_BIBLE.md ONE RED (#cf2e2e): reserved EXCLUSIVELY for the two elastic ties on buildBraid().
 //     Zero red anywhere on Scissors, Barber Cape, Broom, Shipping Box, Hairnet, Controller, Hairbrush,
 //     Price Tag (tan twine #b8925a + emerald #2e9c58), or Whetstone.
-//   - Every mesh carries `name` and `userData.role` (README.md line 19).
+//   - Every mesh carries `name`, `userData.role`, and `userData.mat` where applicable (README.md line 19).
 
 const INK_HEX = '#2a1a1f';
 const ONE_RED = '#cf2e2e';
 
-function makeMat(THREE, opts, col, extra = {}) {
-  if (opts && typeof opts.toon === 'function' && !extra.transparent && !extra.emissive && !extra.metalness) {
-    return opts.toon(col, extra);
+function toonM(THREE, opts, col, extra = {}) {
+  const safe = {};
+  for (const k of ['map', 'transparent', 'opacity', 'side', 'depthWrite']) {
+    if (extra[k] !== undefined) safe[k] = extra[k];
   }
-  return new THREE.MeshStandardMaterial({
-    color: col,
-    roughness: extra.roughness ?? 0.65,
-    metalness: extra.metalness ?? 0.0,
-    ...extra,
-  });
+  if (opts && typeof opts.toon === 'function') {
+    return opts.toon(col, safe);
+  }
+  return new THREE.MeshToonMaterial({ color: col, ...safe });
 }
 
-function addM(parent, geo, mat, name, role, pos = [0, 0, 0], rot = [0, 0, 0], scale = [1, 1, 1]) {
+function metalM(THREE, col, metalness = 0.75, roughness = 0.25) {
+  return new THREE.MeshStandardMaterial({ color: col, metalness, roughness });
+}
+
+function lampM(THREE, col) {
+  return new THREE.MeshBasicMaterial({ color: col, toneMapped: false });
+}
+
+function addM(THREE, parent, geo, mat, name, role, pos = [0, 0, 0], rot = [0, 0, 0], scale = [1, 1, 1], matTag = null) {
   const m = new THREE.Mesh(geo, mat);
   m.name = name;
   m.userData.role = role;
+  if (matTag) m.userData.mat = matTag;
   m.position.set(pos[0], pos[1], pos[2]);
   m.rotation.set(rot[0], rot[1], rot[2]);
   m.scale.set(scale[0], scale[1], scale[2]);
@@ -62,10 +75,10 @@ function canvasTex(THREE, w, h, drawFn) {
 export function buildScissors(THREE, opts = {}) {
   const g = new THREE.Group();
   g.name = 'prop_scissors';
-  const steel = makeMat(THREE, opts, '#d6dce8', { metalness: 0.72, roughness: 0.22 });
-  const bevel = makeMat(THREE, opts, '#f4f8ff', { metalness: 0.85, roughness: 0.12 });
-  const brass = makeMat(THREE, opts, '#e2b13c', { metalness: 0.78, roughness: 0.25 });
-  const rubber = makeMat(THREE, opts, '#363c4a', { roughness: 0.85 });
+  const steel = metalM(THREE, '#d6dce8', 0.72, 0.22);
+  const bevel = metalM(THREE, '#f4f8ff', 0.85, 0.12);
+  const brass = metalM(THREE, '#e2b13c', 0.78, 0.25);
+  const rubber = toonM(THREE, opts, '#363c4a');
 
   const openAngle = ((opts.openDeg ?? 18) * Math.PI) / 180;
 
@@ -76,7 +89,6 @@ export function buildScissors(THREE, opts = {}) {
     half.position.set(0.075, 0, s * 0.004);
     half.rotation.z = s * openAngle;
 
-    // Tapered blade extending along +X from pivot
     const shape = new THREE.Shape();
     shape.moveTo(-0.012, -0.006 * s);
     shape.lineTo(0.132, 0.0);
@@ -85,29 +97,23 @@ export function buildScissors(THREE, opts = {}) {
     shape.closePath();
     const bGeo = new THREE.ExtrudeGeometry(shape, { depth: 0.0045, bevelEnabled: false });
     bGeo.translate(0, 0, -0.00225);
-    addM(half, bGeo, steel, `scissors_blade_${s > 0 ? 'a' : 'b'}`, 'metal');
+    addM(THREE, half, bGeo, steel, `scissors_blade_${s > 0 ? 'a' : 'b'}`, 'metal', [0, 0, 0], [0, 0, 0], [1, 1, 1], 'brushed_steel');
 
-    // Polished cutting-edge bevel highlight
-    addM(half, new THREE.BoxGeometry(0.118, 0.0032, 0.0056), bevel, `scissors_bevel_${s > 0 ? 'a' : 'b'}`, 'metal', [0.058, 0.002 * s, 0]);
+    addM(THREE, half, new THREE.BoxGeometry(0.118, 0.0032, 0.0056), bevel, `scissors_bevel_${s > 0 ? 'a' : 'b'}`, 'metal', [0.058, 0.002 * s, 0], [0, 0, 0], [1, 1, 1], 'polished_steel');
+    addM(THREE, half, new THREE.BoxGeometry(0.068, 0.0085, 0.006), steel, `scissors_shank_${s > 0 ? 'a' : 'b'}`, 'metal', [-0.036, 0.008 * s, 0], [0, 0, -s * 0.14], [1, 1, 1], 'brushed_steel');
 
-    // Shank back toward finger rings
-    addM(half, new THREE.BoxGeometry(0.068, 0.0085, 0.006), steel, `scissors_shank_${s > 0 ? 'a' : 'b'}`, 'metal', [-0.036, 0.008 * s, 0], [0, 0, -s * 0.14]);
-
-    // Asymmetric finger ring + charcoal rubber inner liner
     const ringR = s > 0 ? 0.020 : 0.024;
     const rx = -0.076, ry = s * 0.022;
-    addM(half, new THREE.TorusGeometry(ringR, 0.0046, 10, 22), steel, `scissors_ring_${s > 0 ? 'a' : 'b'}`, 'metal', [rx, ry, 0]);
-    addM(half, new THREE.TorusGeometry(ringR - 0.0032, 0.0026, 8, 18), rubber, `scissors_rubber_${s > 0 ? 'a' : 'b'}`, 'metal', [rx, ry, 0]);
+    addM(THREE, half, new THREE.TorusGeometry(ringR, 0.0046, 10, 22), steel, `scissors_ring_${s > 0 ? 'a' : 'b'}`, 'metal', [rx, ry, 0], [0, 0, 0], [1, 1, 1], 'brushed_steel');
+    addM(THREE, half, new THREE.TorusGeometry(ringR - 0.0032, 0.0026, 8, 18), rubber, `scissors_rubber_${s > 0 ? 'a' : 'b'}`, 'metal', [rx, ry, 0], [0, 0, 0], [1, 1, 1], 'matte_rubber');
 
-    // Curved pinky rest tang on lower ring
     if (s < 0) {
-      addM(half, new THREE.CylinderGeometry(0.0024, 0.0036, 0.028, 8), steel, 'scissors_pinky_tang', 'metal', [rx - 0.026, ry - 0.014, 0], [0, 0, 1.15]);
+      addM(THREE, half, new THREE.CylinderGeometry(0.0024, 0.0036, 0.028, 8), steel, 'scissors_pinky_tang', 'metal', [rx - 0.026, ry - 0.014, 0], [0, 0, 1.15], [1, 1, 1], 'brushed_steel');
     }
     g.add(half);
   }
 
-  // Brass pivot screw
-  addM(g, new THREE.CylinderGeometry(0.0068, 0.0068, 0.016, 14), brass, 'scissors_pivot_screw', 'metal', [0.075, 0, 0], [Math.PI / 2, 0, 0]);
+  addM(THREE, g, new THREE.CylinderGeometry(0.0068, 0.0068, 0.016, 14), brass, 'scissors_pivot_screw', 'metal', [0.075, 0, 0], [Math.PI / 2, 0, 0], [1, 1, 1], 'brushed_brass');
 
   return {
     group: g,
@@ -140,12 +146,11 @@ export function buildBarberCape(THREE, opts = {}) {
     ctx.fillStyle = '#22365c';
     ctx.fillRect(0, 0, W, 24);
   });
-  const capeMat = new THREE.MeshStandardMaterial({ map: stripeTex, roughness: 0.86, side: THREE.DoubleSide });
-  const collarMat = makeMat(THREE, opts, '#22365c', { roughness: 0.8 });
-  const goldMat = makeMat(THREE, opts, '#d8a632', { roughness: 0.45 });
-  const snapMat = makeMat(THREE, opts, '#dce4ee', { metalness: 0.75, roughness: 0.25 });
+  const capeMat = toonM(THREE, opts, '#ffffff', { map: stripeTex, side: THREE.DoubleSide });
+  const collarMat = toonM(THREE, opts, '#22365c');
+  const goldMat = toonM(THREE, opts, '#d8a632');
+  const snapMat = metalM(THREE, '#dce4ee', 0.75, 0.25);
 
-  // Slightly arched drape panel
   const panelGeo = new THREE.PlaneGeometry(0.46, 0.62, 10, 6);
   const pos = panelGeo.attributes.position;
   for (let i = 0; i < pos.count; i++) {
@@ -154,20 +159,16 @@ export function buildBarberCape(THREE, opts = {}) {
     pos.setZ(i, wave);
   }
   panelGeo.computeVertexNormals();
-  addM(g, panelGeo, capeMat, 'cape_cloth_body', 'cloth', [0, 0, 0]);
+  addM(THREE, g, panelGeo, capeMat, 'cape_cloth_body', 'cloth', [0, 0, 0], [0, 0, 0], [1, 1, 1], 'cloth_woven');
 
-  // Scalloped dark-navy neck collar band
-  addM(g, new THREE.BoxGeometry(0.47, 0.055, 0.022), collarMat, 'cape_collar_band', 'cloth', [0, 0.295, 0.008]);
+  addM(THREE, g, new THREE.BoxGeometry(0.47, 0.055, 0.022), collarMat, 'cape_collar_band', 'cloth', [0, 0.295, 0.008], [0, 0, 0], [1, 1, 1], 'cloth_woven');
+  addM(THREE, g, new THREE.CylinderGeometry(0.011, 0.011, 0.012, 12), snapMat, 'cape_snap_left', 'metal', [-0.17, 0.295, 0.018], [Math.PI / 2, 0, 0], [1, 1, 1], 'brushed_steel');
+  addM(THREE, g, new THREE.CylinderGeometry(0.011, 0.011, 0.012, 12), snapMat, 'cape_snap_right', 'metal', [0.17, 0.295, 0.018], [Math.PI / 2, 0, 0], [1, 1, 1], 'brushed_steel');
 
-  // Twin silver snap buttons near top corners
-  addM(g, new THREE.CylinderGeometry(0.011, 0.011, 0.012, 12), snapMat, 'cape_snap_left', 'metal', [-0.17, 0.295, 0.018], [Math.PI / 2, 0, 0]);
-  addM(g, new THREE.CylinderGeometry(0.011, 0.011, 0.012, 12), snapMat, 'cape_snap_right', 'metal', [0.17, 0.295, 0.018], [Math.PI / 2, 0, 0]);
-
-  // Sculpted vertical pleat ribs + warm-gold lower hem bar
   for (const px of [-0.14, -0.05, 0.05, 0.14]) {
-    addM(g, new THREE.CylinderGeometry(0.007, 0.012, 0.56, 8), capeMat, `cape_pleat_${px}`, 'cloth', [px, -0.02, 0.016]);
+    addM(THREE, g, new THREE.CylinderGeometry(0.007, 0.012, 0.56, 8), capeMat, `cape_pleat_${px}`, 'cloth', [px, -0.02, 0.016], [0, 0, 0], [1, 1, 1], 'cloth_woven');
   }
-  addM(g, new THREE.BoxGeometry(0.47, 0.024, 0.022), goldMat, 'cape_gold_hem', 'cloth', [0, -0.30, 0.022]);
+  addM(THREE, g, new THREE.BoxGeometry(0.47, 0.024, 0.022), goldMat, 'cape_gold_hem', 'cloth', [0, -0.30, 0.022], [0, 0, 0], [1, 1, 1], 'cloth_woven');
 
   return {
     group: g,
@@ -190,37 +191,33 @@ export function buildBarberCape(THREE, opts = {}) {
 export function buildBroom(THREE, opts = {}) {
   const g = new THREE.Group();
   g.name = 'prop_broom';
-  const wood = makeMat(THREE, opts, '#b87c42', { roughness: 0.72 });
-  const cap = makeMat(THREE, opts, '#4e331f', { roughness: 0.78 });
-  const steel = makeMat(THREE, opts, '#c8d2de', { metalness: 0.72, roughness: 0.28 });
-  const straw = makeMat(THREE, opts, '#e0b858', { roughness: 0.90 });
-  const strawDk = makeMat(THREE, opts, '#c4983c', { roughness: 0.92 });
-  const cord = makeMat(THREE, opts, '#2f2428', { roughness: 0.85 });
+  const wood = toonM(THREE, opts, '#b87c42');
+  const cap = toonM(THREE, opts, '#4e331f');
+  const steel = metalM(THREE, '#c8d2de', 0.72, 0.28);
+  const straw = toonM(THREE, opts, '#e0b858');
+  const strawDk = toonM(THREE, opts, '#c4983c');
+  const cord = toonM(THREE, opts, '#2f2428');
 
-  // Turned wooden shaft (+Y = up toward handle top, -Y = down toward bristles)
-  addM(g, new THREE.CylinderGeometry(0.015, 0.016, 0.86, 12), wood, 'broom_handle', 'wood', [0, 0.16, 0]);
-  addM(g, new THREE.SphereGeometry(0.017, 10, 8), cap, 'broom_end_cap', 'wood', [0, 0.59, 0]);
+  addM(THREE, g, new THREE.CylinderGeometry(0.015, 0.016, 0.86, 12), wood, 'broom_handle', 'wood', [0, 0.16, 0], [0, 0, 0], [1, 1, 1], 'wood_grain');
+  addM(THREE, g, new THREE.SphereGeometry(0.017, 10, 8), cap, 'broom_end_cap', 'wood', [0, 0.59, 0], [0, 0, 0], [1, 1, 1], 'wood_grain');
 
-  // Brushed steel collar ferrule + wooden shoulder clamp
-  addM(g, new THREE.CylinderGeometry(0.021, 0.028, 0.065, 12), steel, 'broom_ferrule', 'metal', [0, -0.26, 0]);
-  addM(g, new THREE.BoxGeometry(0.11, 0.036, 0.044), cap, 'broom_shoulder', 'wood', [0, -0.30, 0]);
+  addM(THREE, g, new THREE.CylinderGeometry(0.021, 0.028, 0.065, 12), steel, 'broom_ferrule', 'metal', [0, -0.26, 0], [0, 0, 0], [1, 1, 1], 'brushed_steel');
+  addM(THREE, g, new THREE.BoxGeometry(0.11, 0.036, 0.044), cap, 'broom_shoulder', 'wood', [0, -0.30, 0], [0, 0, 0], [1, 1, 1], 'wood_grain');
 
-  // Wide straw bristle fan (tapered flared prism + splayed outer corner bundles)
   const fanGeo = new THREE.BoxGeometry(0.22, 0.24, 0.052);
   const fp = fanGeo.attributes.position;
   for (let i = 0; i < fp.count; i++) {
     if (fp.getY(i) > 0) fp.setX(i, fp.getX(i) * 0.48);
   }
   fanGeo.computeVertexNormals();
-  addM(g, fanGeo, straw, 'broom_bristle_fan', 'cloth', [0, -0.43, 0]);
+  addM(THREE, g, fanGeo, straw, 'broom_bristle_fan', 'cloth', [0, -0.43, 0], [0, 0, 0], [1, 1, 1], 'straw_bristle');
 
   for (const s of [-1, 1]) {
-    addM(g, new THREE.CylinderGeometry(0.014, 0.022, 0.23, 8), strawDk, `broom_splay_${s > 0 ? 'r' : 'l'}`, 'cloth', [s * 0.095, -0.435, 0], [0, 0, s * 0.18]);
+    addM(THREE, g, new THREE.CylinderGeometry(0.014, 0.022, 0.23, 8), strawDk, `broom_splay_${s > 0 ? 'r' : 'l'}`, 'cloth', [s * 0.095, -0.435, 0], [0, 0, s * 0.18], [1, 1, 1], 'straw_bristle');
   }
 
-  // Twin dark cord-stitch bands
-  addM(g, new THREE.BoxGeometry(0.165, 0.012, 0.058), cord, 'broom_stitch_1', 'cloth', [0, -0.37, 0]);
-  addM(g, new THREE.BoxGeometry(0.195, 0.012, 0.058), cord, 'broom_stitch_2', 'cloth', [0, -0.43, 0]);
+  addM(THREE, g, new THREE.BoxGeometry(0.165, 0.012, 0.058), cord, 'broom_stitch_1', 'cloth', [0, -0.37, 0]);
+  addM(THREE, g, new THREE.BoxGeometry(0.195, 0.012, 0.058), cord, 'broom_stitch_2', 'cloth', [0, -0.43, 0]);
 
   return {
     group: g,
@@ -242,35 +239,30 @@ export function buildShippingBox(THREE, opts = {}) {
   const g = new THREE.Group();
   g.name = 'prop_shipping_box';
   const paid = !!opts.paid;
-  const kraft = makeMat(THREE, opts, '#c89458', { roughness: 0.88 });
-  const kraftIn = makeMat(THREE, opts, '#a87842', { roughness: 0.92 });
-  const tape = makeMat(THREE, opts, '#dfb97e', { roughness: 0.55 });
-  const tissue = makeMat(THREE, opts, '#faf5e8', { roughness: 0.92 });
+  const kraft = toonM(THREE, opts, '#c89458');
+  const kraftIn = toonM(THREE, opts, '#a87842');
+  const tape = toonM(THREE, opts, '#dfb97e');
+  const tissue = toonM(THREE, opts, '#faf5e8');
 
   const W = 0.34, H = 0.22, D = 0.24, T = 0.010;
-  // Hollow open-top box (bottom + 4 walls)
-  addM(g, new THREE.BoxGeometry(W, T, D), kraft, 'box_bottom', 'wood', [0, -H / 2 + T / 2, 0]);
-  addM(g, new THREE.BoxGeometry(W, H, T), kraft, 'box_front', 'wood', [0, 0, D / 2 - T / 2]);
-  addM(g, new THREE.BoxGeometry(W, H, T), kraft, 'box_back', 'wood', [0, 0, -D / 2 + T / 2]);
-  addM(g, new THREE.BoxGeometry(T, H, D), kraftIn, 'box_left', 'wood', [-W / 2 + T / 2, 0, 0]);
-  addM(g, new THREE.BoxGeometry(T, H, D), kraftIn, 'box_right', 'wood', [W / 2 - T / 2, 0, 0]);
+  addM(THREE, g, new THREE.BoxGeometry(W, T, D), kraft, 'box_bottom', 'wood', [0, -H / 2 + T / 2, 0], [0, 0, 0], [1, 1, 1], 'cardboard');
+  addM(THREE, g, new THREE.BoxGeometry(W, H, T), kraft, 'box_front', 'wood', [0, 0, D / 2 - T / 2], [0, 0, 0], [1, 1, 1], 'cardboard');
+  addM(THREE, g, new THREE.BoxGeometry(W, H, T), kraft, 'box_back', 'wood', [0, 0, -D / 2 + T / 2], [0, 0, 0], [1, 1, 1], 'cardboard');
+  addM(THREE, g, new THREE.BoxGeometry(T, H, D), kraftIn, 'box_left', 'wood', [-W / 2 + T / 2, 0, 0], [0, 0, 0], [1, 1, 1], 'cardboard');
+  addM(THREE, g, new THREE.BoxGeometry(T, H, D), kraftIn, 'box_right', 'wood', [W / 2 - T / 2, 0, 0], [0, 0, 0], [1, 1, 1], 'cardboard');
 
-  // 4 splayed open top flaps
-  addM(g, new THREE.BoxGeometry(W, T, 0.11), kraft, 'box_flap_front', 'wood', [0, H / 2 + 0.032, D / 2 + 0.038], [0.68, 0, 0]);
-  addM(g, new THREE.BoxGeometry(W, T, 0.11), kraft, 'box_flap_back', 'wood', [0, H / 2 + 0.042, -D / 2 - 0.032], [-0.58, 0, 0]);
-  addM(g, new THREE.BoxGeometry(0.11, T, D - 0.01), kraftIn, 'box_flap_left', 'wood', [-W / 2 - 0.035, H / 2 + 0.036, 0], [0, 0, -0.62]);
-  addM(g, new THREE.BoxGeometry(0.11, T, D - 0.01), kraftIn, 'box_flap_right', 'wood', [W / 2 + 0.035, H / 2 + 0.036, 0], [0, 0, 0.62]);
+  addM(THREE, g, new THREE.BoxGeometry(W, T, 0.11), kraft, 'box_flap_front', 'wood', [0, H / 2 + 0.032, D / 2 + 0.038], [0.68, 0, 0], [1, 1, 1], 'cardboard');
+  addM(THREE, g, new THREE.BoxGeometry(W, T, 0.11), kraft, 'box_flap_back', 'wood', [0, H / 2 + 0.042, -D / 2 - 0.032], [-0.58, 0, 0], [1, 1, 1], 'cardboard');
+  addM(THREE, g, new THREE.BoxGeometry(0.11, T, D - 0.01), kraftIn, 'box_flap_left', 'wood', [-W / 2 - 0.035, H / 2 + 0.036, 0], [0, 0, -0.62], [1, 1, 1], 'cardboard');
+  addM(THREE, g, new THREE.BoxGeometry(0.11, T, D - 0.01), kraftIn, 'box_flap_right', 'wood', [W / 2 + 0.035, H / 2 + 0.036, 0], [0, 0, 0.62], [1, 1, 1], 'cardboard');
 
-  // Crumpled cream tissue lining inside
   for (let i = 0; i < 4; i++) {
     const px = -0.09 + i * 0.06, pz = (i % 2 ? 0.04 : -0.04);
-    addM(g, new THREE.DodecahedronGeometry(0.058, 0), tissue, `box_tissue_${i}`, 'cloth', [px, 0.045, pz], [i * 0.5, i * 0.8, 0.3], [1.2, 0.65, 1.0]);
+    addM(THREE, g, new THREE.DodecahedronGeometry(0.058, 0), tissue, `box_tissue_${i}`, 'cloth', [px, 0.045, pz], [i * 0.5, i * 0.8, 0.3], [1.2, 0.65, 1.0], 'paper');
   }
 
-  // Tan packing tape seam along bottom front
-  addM(g, new THREE.BoxGeometry(W + 0.004, 0.036, 0.004), tape, 'box_tape_front', 'cloth', [0, -H / 2 + 0.022, D / 2 + 0.003]);
+  addM(THREE, g, new THREE.BoxGeometry(W + 0.004, 0.036, 0.004), tape, 'box_tape_front', 'cloth', [0, -H / 2 + 0.022, D / 2 + 0.003], [0, 0, 0], [1, 1, 1], 'packing_tape');
 
-  // Hand-painted shipping label + "THIS SIDE UP" arrows (proud by +0.006 m -> zero z-fighting)
   const labelText = paid ? 'PAID' : 'FRAGILE HAIR';
   const lblTex = canvasTex(THREE, 256, 160, (ctx, lw, lh) => {
     ctx.fillStyle = '#faf4e6';
@@ -291,7 +283,7 @@ export function buildShippingBox(THREE, opts = {}) {
     }
   });
   const lblMat = new THREE.MeshBasicMaterial({ map: lblTex });
-  const lbl = addM(g, new THREE.PlaneGeometry(0.20, 0.125), lblMat, 'box_shipping_label', 'cloth', [0, 0.012, D / 2 + 0.007]);
+  const lbl = addM(THREE, g, new THREE.PlaneGeometry(0.20, 0.125), lblMat, 'box_shipping_label', 'cloth', [0, 0.012, D / 2 + 0.007]);
   lbl.userData.text = labelText;
 
   return {
@@ -315,18 +307,15 @@ export function buildShippingBox(THREE, opts = {}) {
 export function buildBraid(THREE, opts = {}) {
   const g = new THREE.Group();
   g.name = 'prop_braid';
-  const hairMat = makeMat(THREE, opts, '#2a222b', { roughness: 0.38, metalness: 0.08 });
-  const sheenMat = makeMat(THREE, opts, '#584b60', { roughness: 0.24 });
-  const redTie = makeMat(THREE, opts, ONE_RED, { roughness: 0.45 });
+  const hairMat = toonM(THREE, opts, '#2a222b');
+  const sheenMat = toonM(THREE, opts, '#584b60');
+  const redTie = toonM(THREE, opts, ONE_RED);
 
-  // Cut top hair tuft rising above grip (+Y) and neck down to top red tie
-  addM(g, new THREE.ConeGeometry(0.036, 0.085, 12), hairMat, 'braid_top_tuft', 'cloth', [0, 0.038, 0]);
-  addM(g, new THREE.CylinderGeometry(0.028, 0.030, 0.075, 12), hairMat, 'braid_top_neck', 'cloth', [0, -0.025, 0]);
+  addM(THREE, g, new THREE.ConeGeometry(0.036, 0.085, 12), hairMat, 'braid_top_tuft', 'cloth', [0, 0.038, 0], [0, 0, 0], [1, 1, 1], 'hair_gloss');
+  addM(THREE, g, new THREE.CylinderGeometry(0.028, 0.030, 0.075, 12), hairMat, 'braid_top_neck', 'cloth', [0, -0.025, 0], [0, 0, 0], [1, 1, 1], 'hair_gloss');
 
-  // Top ONE RED elastic tie band
-  addM(g, new THREE.TorusGeometry(0.031, 0.011, 10, 20), redTie, 'braid_tie_top_red', 'cloth', [0, -0.068, 0], [Math.PI / 2, 0, 0]);
+  addM(THREE, g, new THREE.TorusGeometry(0.031, 0.011, 10, 20), redTie, 'braid_tie_top_red', 'cloth', [0, -0.068, 0], [Math.PI / 2, 0, 0], [1, 1, 1], 'elastic_red');
 
-  // 11 thick alternating diagonal cross-plait lobes descending along -Y
   const segs = 11;
   const yStart = -0.095, yEnd = -0.485;
   const step = (yEnd - yStart) / (segs - 1);
@@ -338,18 +327,15 @@ export function buildBraid(THREE, opts = {}) {
     const ry = 0.028;
     const rz = 0.026 * (1 - 0.30 * t);
     const x = s * 0.012 * (1 - 0.30 * t);
-    const lobe = addM(g, new THREE.SphereGeometry(1, 14, 10), hairMat, `braid_lobe_${i}`, 'cloth', [x, y, 0], [0, 0, -s * 0.36], [rx, ry, rz]);
-    // Glossy sheen highlight band on each plait lobe
-    addM(lobe, new THREE.SphereGeometry(0.55, 8, 6), sheenMat, `braid_sheen_${i}`, 'cloth', [-0.28, 0.16, 0.58], [0, 0, 0], [0.7, 0.45, 0.3]);
+    const lobe = addM(THREE, g, new THREE.SphereGeometry(1, 14, 10), hairMat, `braid_lobe_${i}`, 'cloth', [x, y, 0], [0, 0, -s * 0.36], [rx, ry, rz], 'hair_gloss');
+    addM(THREE, lobe, new THREE.SphereGeometry(0.55, 8, 6), sheenMat, `braid_sheen_${i}`, 'cloth', [-0.28, 0.16, 0.58], [0, 0, 0], [0.7, 0.45, 0.3], 'hair_gloss');
   }
 
-  // Bottom ONE RED elastic tie band
-  addM(g, new THREE.TorusGeometry(0.021, 0.009, 10, 18), redTie, 'braid_tie_bot_red', 'cloth', [0, -0.505, 0], [Math.PI / 2, 0, 0]);
+  addM(THREE, g, new THREE.TorusGeometry(0.021, 0.009, 10, 18), redTie, 'braid_tie_bot_red', 'cloth', [0, -0.505, 0], [Math.PI / 2, 0, 0], [1, 1, 1], 'elastic_red');
 
-  // Silky 3-lock tapered brush tip
-  addM(g, new THREE.ConeGeometry(0.022, 0.092, 10), hairMat, 'braid_tip_center', 'cloth', [0, -0.555, 0], [Math.PI, 0, 0]);
-  addM(g, new THREE.ConeGeometry(0.015, 0.072, 8), hairMat, 'braid_tip_left', 'cloth', [-0.015, -0.545, 0.004], [Math.PI, 0, -0.18]);
-  addM(g, new THREE.ConeGeometry(0.015, 0.072, 8), hairMat, 'braid_tip_right', 'cloth', [0.015, -0.545, 0.004], [Math.PI, 0, 0.18]);
+  addM(THREE, g, new THREE.ConeGeometry(0.022, 0.092, 10), hairMat, 'braid_tip_center', 'cloth', [0, -0.555, 0], [Math.PI, 0, 0], [1, 1, 1], 'hair_gloss');
+  addM(THREE, g, new THREE.ConeGeometry(0.015, 0.072, 8), hairMat, 'braid_tip_left', 'cloth', [-0.015, -0.545, 0.004], [Math.PI, 0, -0.18], [1, 1, 1], 'hair_gloss');
+  addM(THREE, g, new THREE.ConeGeometry(0.015, 0.072, 8), hairMat, 'braid_tip_right', 'cloth', [0.015, -0.545, 0.004], [Math.PI, 0, 0.18], [1, 1, 1], 'hair_gloss');
 
   return {
     group: g,
@@ -383,22 +369,16 @@ export function buildHairnet(THREE, opts = {}) {
       ctx.beginPath(); ctx.moveTo(i, 0); ctx.lineTo(i - H, H); ctx.stroke();
     }
   });
-  const pouchMat = new THREE.MeshStandardMaterial({ map: meshTex, transparent: true, opacity: 0.86, roughness: 0.72, side: THREE.DoubleSide });
-  const rimMat = makeMat(THREE, opts, '#e6f7ff', { roughness: 0.65 });
-  const pinchMat = makeMat(THREE, opts, '#87c7e6', { roughness: 0.75 });
+  const pouchMat = toonM(THREE, opts, '#ffffff', { map: meshTex, transparent: true, opacity: 0.86, side: THREE.DoubleSide });
+  const rimMat = toonM(THREE, opts, '#e6f7ff');
+  const pinchMat = toonM(THREE, opts, '#87c7e6');
 
-  // Gathered pinch neck right at grip (0,0,0)
-  addM(g, new THREE.ConeGeometry(0.032, 0.048, 12), pinchMat, 'hairnet_pinch_top', 'cloth', [0, -0.022, 0]);
+  addM(THREE, g, new THREE.ConeGeometry(0.032, 0.048, 12), pinchMat, 'hairnet_pinch_top', 'cloth', [0, -0.022, 0], [0, 0, 0], [1, 1, 1], 'nylon_mesh');
+  addM(THREE, g, new THREE.SphereGeometry(0.088, 18, 14), pouchMat, 'hairnet_pouch_dome', 'cloth', [0, -0.105, 0], [0, 0, 0], [1.05, 0.92, 0.82], 'nylon_mesh');
+  addM(THREE, g, new THREE.TorusGeometry(0.082, 0.011, 10, 24), rimMat, 'hairnet_elastic_rim', 'cloth', [0, -0.145, 0.015], [1.18, 0, 0], [1, 1, 1], 'cloth_woven');
 
-  // Puffed hanging mesh dome pouch
-  addM(g, new THREE.SphereGeometry(0.088, 18, 14), pouchMat, 'hairnet_pouch_dome', 'cloth', [0, -0.105, 0], [0, 0, 0], [1.05, 0.92, 0.82]);
-
-  // Ruffled elastic opening ring around lower/front edge
-  addM(g, new THREE.TorusGeometry(0.082, 0.011, 10, 24), rimMat, 'hairnet_elastic_rim', 'cloth', [0, -0.145, 0.015], [1.18, 0, 0]);
-
-  // Sculpted mesh fold ribs on sides
   for (const s of [-1, 1]) {
-    addM(g, new THREE.TorusGeometry(0.068, 0.005, 6, 16, Math.PI), rimMat, `hairnet_fold_${s > 0 ? 'r' : 'l'}`, 'cloth', [s * 0.025, -0.095, 0.02], [0, s * 0.45, Math.PI / 2]);
+    addM(THREE, g, new THREE.TorusGeometry(0.068, 0.005, 6, 16, Math.PI), rimMat, `hairnet_fold_${s > 0 ? 'r' : 'l'}`, 'cloth', [s * 0.025, -0.095, 0.02], [0, s * 0.45, Math.PI / 2], [1, 1, 1], 'nylon_mesh');
   }
 
   return {
@@ -420,28 +400,23 @@ export function buildHairnet(THREE, opts = {}) {
 export function buildController(THREE, opts = {}) {
   const g = new THREE.Group();
   g.name = 'prop_controller';
-  const shell = makeMat(THREE, opts, '#eef1f7', { roughness: 0.35 });
-  const gripMat = makeMat(THREE, opts, '#363c4a', { roughness: 0.72 });
-  const dark = makeMat(THREE, opts, '#222630', { roughness: 0.6 });
-  const lightBar = new THREE.MeshBasicMaterial({ color: '#4cf0ff', toneMapped: false });
+  const shell = toonM(THREE, opts, '#eef1f7');
+  const gripMat = toonM(THREE, opts, '#363c4a');
+  const dark = toonM(THREE, opts, '#222630');
+  const lightBar = lampM(THREE, '#4cf0ff');
 
-  // Central touchpad bridge
-  addM(g, new THREE.BoxGeometry(0.115, 0.054, 0.028), shell, 'ctrl_body_center', 'metal', [0, 0.008, 0]);
-  addM(g, new THREE.BoxGeometry(0.056, 0.030, 0.006), dark, 'ctrl_touchpad', 'metal', [0, 0.014, 0.015]);
+  addM(THREE, g, new THREE.BoxGeometry(0.115, 0.054, 0.028), shell, 'ctrl_body_center', 'metal', [0, 0.008, 0], [0, 0, 0], [1, 1, 1], 'plastic_gloss');
+  addM(THREE, g, new THREE.BoxGeometry(0.056, 0.030, 0.006), dark, 'ctrl_touchpad', 'metal', [0, 0.014, 0.015], [0, 0, 0], [1, 1, 1], 'plastic_matte');
 
-  // Ergonomic left & right angled grip horns
   for (const s of [-1, 1]) {
-    addM(g, new THREE.CylinderGeometry(0.018, 0.014, 0.088, 12), shell, `ctrl_horn_top_${s > 0 ? 'r' : 'l'}`, 'metal', [s * 0.068, -0.018, 0], [0, 0, s * 0.32]);
-    addM(g, new THREE.CylinderGeometry(0.015, 0.012, 0.055, 10), gripMat, `ctrl_horn_grip_${s > 0 ? 'r' : 'l'}`, 'metal', [s * 0.078, -0.044, -0.004], [0, 0, s * 0.32]);
-    // Shoulder triggers
-    addM(g, new THREE.BoxGeometry(0.036, 0.012, 0.020), dark, `ctrl_bumper_${s > 0 ? 'r' : 'l'}`, 'metal', [s * 0.052, 0.038, -0.002]);
+    addM(THREE, g, new THREE.CylinderGeometry(0.018, 0.014, 0.088, 12), shell, `ctrl_horn_top_${s > 0 ? 'r' : 'l'}`, 'metal', [s * 0.068, -0.018, 0], [0, 0, s * 0.32], [1, 1, 1], 'plastic_gloss');
+    addM(THREE, g, new THREE.CylinderGeometry(0.015, 0.012, 0.055, 10), gripMat, `ctrl_horn_grip_${s > 0 ? 'r' : 'l'}`, 'metal', [s * 0.078, -0.044, -0.004], [0, 0, s * 0.32], [1, 1, 1], 'matte_rubber');
+    addM(THREE, g, new THREE.BoxGeometry(0.036, 0.012, 0.020), dark, `ctrl_bumper_${s > 0 ? 'r' : 'l'}`, 'metal', [s * 0.052, 0.038, -0.002], [0, 0, 0], [1, 1, 1], 'plastic_matte');
   }
 
-  // Cross D-pad on left wing
-  addM(g, new THREE.BoxGeometry(0.026, 0.008, 0.008), dark, 'ctrl_dpad_h', 'metal', [-0.048, 0.012, 0.016]);
-  addM(g, new THREE.BoxGeometry(0.008, 0.026, 0.008), dark, 'ctrl_dpad_v', 'metal', [-0.048, 0.012, 0.016]);
+  addM(THREE, g, new THREE.BoxGeometry(0.026, 0.008, 0.008), dark, 'ctrl_dpad_h', 'metal', [-0.048, 0.012, 0.016]);
+  addM(THREE, g, new THREE.BoxGeometry(0.008, 0.026, 0.008), dark, 'ctrl_dpad_v', 'metal', [-0.048, 0.012, 0.016]);
 
-  // 4 jewel face buttons (teal, amber, sky, coral — ZERO crimson red)
   const btns = [
     ['teal',  '#26b59a',  0.048,  0.023],
     ['amber', '#f0a830',  0.059,  0.012],
@@ -449,17 +424,15 @@ export function buildController(THREE, opts = {}) {
     ['coral', '#f28c6a',  0.037,  0.012],
   ];
   for (const [bn, col, bx, by] of btns) {
-    addM(g, new THREE.CylinderGeometry(0.0055, 0.0055, 0.007, 10), makeMat(THREE, opts, col, { roughness: 0.35 }), `ctrl_btn_${bn}`, 'metal', [bx, by, 0.016], [Math.PI / 2, 0, 0]);
+    addM(THREE, g, new THREE.CylinderGeometry(0.0055, 0.0055, 0.007, 10), toonM(THREE, opts, col), `ctrl_btn_${bn}`, 'metal', [bx, by, 0.016], [Math.PI / 2, 0, 0], [1, 1, 1], 'plastic_gloss');
   }
 
-  // Twin symmetrical analog thumbsticks
   for (const s of [-1, 1]) {
-    addM(g, new THREE.CylinderGeometry(0.006, 0.007, 0.014, 10), dark, `ctrl_stick_stem_${s > 0 ? 'r' : 'l'}`, 'metal', [s * 0.025, -0.012, 0.018], [Math.PI / 2, 0, 0]);
-    addM(g, new THREE.CylinderGeometry(0.011, 0.010, 0.005, 12), gripMat, `ctrl_stick_cap_${s > 0 ? 'r' : 'l'}`, 'metal', [s * 0.025, -0.012, 0.025], [Math.PI / 2, 0, 0]);
+    addM(THREE, g, new THREE.CylinderGeometry(0.006, 0.007, 0.014, 10), dark, `ctrl_stick_stem_${s > 0 ? 'r' : 'l'}`, 'metal', [s * 0.025, -0.012, 0.018], [Math.PI / 2, 0, 0]);
+    addM(THREE, g, new THREE.CylinderGeometry(0.011, 0.010, 0.005, 12), gripMat, `ctrl_stick_cap_${s > 0 ? 'r' : 'l'}`, 'metal', [s * 0.025, -0.012, 0.025], [Math.PI / 2, 0, 0]);
   }
 
-  // Glowing cyan top light bar
-  addM(g, new THREE.BoxGeometry(0.048, 0.006, 0.007), lightBar, 'ctrl_lightbar_lens', 'lamp', [0, 0.036, 0.006]);
+  addM(THREE, g, new THREE.BoxGeometry(0.048, 0.006, 0.007), lightBar, 'ctrl_lightbar_lens', 'lamp', [0, 0.036, 0.006]);
 
   return {
     group: g,
@@ -482,31 +455,26 @@ export function buildController(THREE, opts = {}) {
 export function buildHairbrush(THREE, opts = {}) {
   const g = new THREE.Group();
   g.name = 'prop_hairbrush';
-  const walnut = makeMat(THREE, opts, '#8a522e', { roughness: 0.42 });
-  const rubber = makeMat(THREE, opts, '#383640', { roughness: 0.85 });
-  const bristle = makeMat(THREE, opts, '#f4ecdc', { roughness: 0.55 });
-  const brass = makeMat(THREE, opts, '#e2b13c', { metalness: 0.78, roughness: 0.28 });
+  const walnut = toonM(THREE, opts, '#8a522e');
+  const rubber = toonM(THREE, opts, '#383640');
+  const bristle = toonM(THREE, opts, '#f4ecdc');
+  const brass = metalM(THREE, '#e2b13c', 0.78, 0.28);
 
-  // Tapered handle along Y (grip at 0,0,0; paddle above along +Y)
-  addM(g, new THREE.CylinderGeometry(0.014, 0.011, 0.13, 12), walnut, 'brush_handle', 'wood', [0, 0.0, 0]);
-  addM(g, new THREE.TorusGeometry(0.009, 0.0025, 8, 14), brass, 'brush_hang_ring', 'metal', [0, -0.068, 0]);
+  addM(THREE, g, new THREE.CylinderGeometry(0.014, 0.011, 0.13, 12), walnut, 'brush_handle', 'wood', [0, 0.0, 0], [0, 0, 0], [1, 1, 1], 'wood_grain');
+  addM(THREE, g, new THREE.TorusGeometry(0.009, 0.0025, 8, 14), brass, 'brush_hang_ring', 'metal', [0, -0.068, 0], [0, 0, 0], [1, 1, 1], 'brushed_brass');
 
-  // Polished walnut oval paddle back
-  addM(g, new THREE.SphereGeometry(0.056, 16, 12), walnut, 'brush_paddle_back', 'wood', [0, 0.12, -0.006], [0, 0, 0], [0.85, 1.32, 0.30]);
-  addM(g, new THREE.CylinderGeometry(0.010, 0.010, 0.004, 12), brass, 'brush_brass_inlay', 'metal', [0, 0.12, -0.022], [Math.PI / 2, 0, 0]);
+  addM(THREE, g, new THREE.SphereGeometry(0.056, 16, 12), walnut, 'brush_paddle_back', 'wood', [0, 0.12, -0.006], [0, 0, 0], [0.85, 1.32, 0.30], 'wood_grain');
+  addM(THREE, g, new THREE.CylinderGeometry(0.010, 0.010, 0.004, 12), brass, 'brush_brass_inlay', 'metal', [0, 0.12, -0.022], [Math.PI / 2, 0, 0], [1, 1, 1], 'brushed_brass');
+  addM(THREE, g, new THREE.SphereGeometry(0.048, 14, 10), rubber, 'brush_rubber_pad', 'cloth', [0, 0.12, 0.004], [0, 0, 0], [0.82, 1.24, 0.24], 'matte_rubber');
 
-  // Charcoal air-cushion pad on front face (+Z)
-  addM(g, new THREE.SphereGeometry(0.048, 14, 10), rubber, 'brush_rubber_pad', 'cloth', [0, 0.12, 0.004], [0, 0, 0], [0.82, 1.24, 0.24]);
-
-  // 5 x 3 rows of neat cream-tipped bristle pins
   const pinGeo = new THREE.CylinderGeometry(0.0018, 0.0014, 0.022, 6);
   const tipGeo = new THREE.SphereGeometry(0.0028, 6, 6);
   for (let r = -2; r <= 2; r++) {
     for (let c = -1; c <= 1; c++) {
       const bx = c * 0.018 * (1 - Math.abs(r) * 0.12);
       const by = 0.12 + r * 0.022;
-      addM(g, pinGeo, rubber, `brush_pin_${r}_${c}`, 'cloth', [bx, by, 0.022], [Math.PI / 2, 0, 0]);
-      addM(g, tipGeo, bristle, `brush_tip_${r}_${c}`, 'cloth', [bx, by, 0.034]);
+      addM(THREE, g, pinGeo, rubber, `brush_pin_${r}_${c}`, 'cloth', [bx, by, 0.022], [Math.PI / 2, 0, 0]);
+      addM(THREE, g, tipGeo, bristle, `brush_tip_${r}_${c}`, 'cloth', [bx, by, 0.034]);
     }
   }
 
@@ -530,15 +498,13 @@ export function buildPriceTag(THREE, opts = {}) {
   const g = new THREE.Group();
   g.name = 'prop_price_tag';
   const priceText = opts.label || '$2,500';
-  const twineMat = makeMat(THREE, opts, '#b8925a', { roughness: 0.9 });
-  const brass = makeMat(THREE, opts, '#d49e38', { metalness: 0.72, roughness: 0.30 });
-  const cardMat = makeMat(THREE, opts, '#f7edd4', { roughness: 0.86 });
+  const twineMat = toonM(THREE, opts, '#b8925a');
+  const brass = metalM(THREE, '#d49e38', 0.72, 0.30);
+  const cardMat = toonM(THREE, opts, '#f7edd4');
 
-  // Knotted tan twine loop at grip (0, 0, 0) down to eyelet at y = -0.055
-  addM(g, new THREE.TorusGeometry(0.026, 0.0038, 8, 16), twineMat, 'tag_twine_loop', 'cloth', [0, -0.025, 0], [0, 0, 0], [0.55, 1.15, 1]);
-  addM(g, new THREE.SphereGeometry(0.0065, 8, 8), twineMat, 'tag_twine_knot', 'cloth', [0, -0.056, 0]);
+  addM(THREE, g, new THREE.TorusGeometry(0.026, 0.0038, 8, 16), twineMat, 'tag_twine_loop', 'cloth', [0, -0.025, 0], [0, 0, 0], [0.55, 1.15, 1], 'twine');
+  addM(THREE, g, new THREE.SphereGeometry(0.0065, 8, 8), twineMat, 'tag_twine_knot', 'cloth', [0, -0.056, 0], [0, 0, 0], [1, 1, 1], 'twine');
 
-  // Clipped-corner manila tag card body
   const shape = new THREE.Shape();
   shape.moveTo(-0.036, 0.0);
   shape.lineTo(0.036, 0.0);
@@ -549,12 +515,10 @@ export function buildPriceTag(THREE, opts = {}) {
   shape.closePath();
   const cGeo = new THREE.ExtrudeGeometry(shape, { depth: 0.006, bevelEnabled: false });
   cGeo.translate(0, -0.048, -0.003);
-  addM(g, cGeo, cardMat, 'tag_card_body', 'cloth');
+  addM(THREE, g, cGeo, cardMat, 'tag_card_body', 'cloth', [0, 0, 0], [0, 0, 0], [1, 1, 1], 'paper');
 
-  // Brass reinforced eyelet ring
-  addM(g, new THREE.TorusGeometry(0.009, 0.0032, 8, 16), brass, 'tag_brass_eyelet', 'metal', [0, -0.066, 0.003]);
+  addM(THREE, g, new THREE.TorusGeometry(0.009, 0.0032, 8, 16), brass, 'tag_brass_eyelet', 'metal', [0, -0.066, 0.003], [0, 0, 0], [1, 1, 1], 'brushed_brass');
 
-  // Bold hand-painted price lettering + emerald underline + bottom perforation stub (both sides!)
   const tex = canvasTex(THREE, 256, 320, (ctx, W, H) => {
     ctx.fillStyle = '#f7edd4';
     ctx.fillRect(0, 0, W, H);
@@ -566,19 +530,17 @@ export function buildPriceTag(THREE, opts = {}) {
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     ctx.fillText(priceText, W / 2, H * 0.48);
-    // Emerald green money underline
     ctx.fillStyle = '#2e9c58';
     ctx.fillRect(28, H * 0.64, W - 56, 16);
-    // Perforated stub line
     ctx.strokeStyle = '#9c8a6c';
     ctx.setLineDash([10, 8]);
     ctx.lineWidth = 4;
     ctx.beginPath(); ctx.moveTo(16, H * 0.84); ctx.lineTo(W - 16, H * 0.84); ctx.stroke();
   });
   const txtMat = new THREE.MeshBasicMaterial({ map: tex });
-  const frontLbl = addM(g, new THREE.PlaneGeometry(0.106, 0.132), txtMat, 'tag_price_face_f', 'cloth', [0, -0.152, 0.0045]);
+  const frontLbl = addM(THREE, g, new THREE.PlaneGeometry(0.106, 0.132), txtMat, 'tag_price_face_f', 'cloth', [0, -0.152, 0.0045]);
   frontLbl.userData.text = priceText;
-  const backLbl = addM(g, new THREE.PlaneGeometry(0.106, 0.132), txtMat, 'tag_price_face_b', 'cloth', [0, -0.152, -0.0045], [0, Math.PI, 0]);
+  const backLbl = addM(THREE, g, new THREE.PlaneGeometry(0.106, 0.132), txtMat, 'tag_price_face_b', 'cloth', [0, -0.152, -0.0045], [0, Math.PI, 0]);
   backLbl.userData.text = priceText;
 
   return {
@@ -600,20 +562,18 @@ export function buildPriceTag(THREE, opts = {}) {
 export function buildWhetstone(THREE, opts = {}) {
   const g = new THREE.Group();
   g.name = 'prop_whetstone';
-  const rubber = makeMat(THREE, opts, '#2a2d36', { roughness: 0.90 });
-  const coarse = makeMat(THREE, opts, '#4a505c', { roughness: 0.88 });
-  const fine = makeMat(THREE, opts, '#7b8494', { roughness: 0.72 });
-  const groove = makeMat(THREE, opts, '#aab4c4', { roughness: 0.35 });
-  const wet = makeMat(THREE, opts, '#cad8ea', { roughness: 0.18, metalness: 0.25 });
+  const rubber = toonM(THREE, opts, '#2a2d36');
+  const coarse = toonM(THREE, opts, '#4a505c');
+  const fine = toonM(THREE, opts, '#7b8494');
+  const groove = toonM(THREE, opts, '#aab4c4');
+  const wet = metalM(THREE, '#cad8ea', 0.25, 0.18);
 
-  // Non-slip rubber tray + dual-grit stone slabs (extends along +X from cradle grip at 0,0,0)
-  addM(g, new THREE.BoxGeometry(0.172, 0.012, 0.068), rubber, 'whetstone_rubber_tray', 'stone', [0.055, -0.022, 0]);
-  addM(g, new THREE.BoxGeometry(0.164, 0.020, 0.060), coarse, 'whetstone_coarse_base', 'stone', [0.055, -0.006, 0]);
-  addM(g, new THREE.BoxGeometry(0.160, 0.020, 0.058), fine, 'whetstone_fine_top', 'stone', [0.055, 0.014, 0]);
-  // Chamfered top lip + pale worn honing groove + damp sheen stripe
-  addM(g, new THREE.BoxGeometry(0.148, 0.005, 0.050), fine, 'whetstone_bevel_lip', 'stone', [0.055, 0.026, 0]);
-  addM(g, new THREE.BoxGeometry(0.132, 0.003, 0.026), groove, 'whetstone_wear_groove', 'stone', [0.055, 0.029, 0]);
-  addM(g, new THREE.BoxGeometry(0.110, 0.002, 0.012), wet, 'whetstone_wet_sheen', 'stone', [0.058, 0.031, 0.003]);
+  addM(THREE, g, new THREE.BoxGeometry(0.172, 0.012, 0.068), rubber, 'whetstone_rubber_tray', 'stone', [0.055, -0.022, 0], [0, 0, 0], [1, 1, 1], 'matte_rubber');
+  addM(THREE, g, new THREE.BoxGeometry(0.164, 0.020, 0.060), coarse, 'whetstone_coarse_base', 'stone', [0.055, -0.006, 0], [0, 0, 0], [1, 1, 1], 'stone_rough');
+  addM(THREE, g, new THREE.BoxGeometry(0.160, 0.020, 0.058), fine, 'whetstone_fine_top', 'stone', [0.055, 0.014, 0], [0, 0, 0], [1, 1, 1], 'stone_fine');
+  addM(THREE, g, new THREE.BoxGeometry(0.148, 0.005, 0.050), fine, 'whetstone_bevel_lip', 'stone', [0.055, 0.026, 0], [0, 0, 0], [1, 1, 1], 'stone_fine');
+  addM(THREE, g, new THREE.BoxGeometry(0.132, 0.003, 0.026), groove, 'whetstone_wear_groove', 'stone', [0.055, 0.029, 0], [0, 0, 0], [1, 1, 1], 'stone_fine');
+  addM(THREE, g, new THREE.BoxGeometry(0.110, 0.002, 0.012), wet, 'whetstone_wet_sheen', 'stone', [0.058, 0.031, 0.003], [0, 0, 0], [1, 1, 1], 'wet_stone');
 
   return {
     group: g,

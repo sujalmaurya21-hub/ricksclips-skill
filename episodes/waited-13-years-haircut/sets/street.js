@@ -193,7 +193,7 @@ export function build(THREE, scene, film, ctx) {
   });
   checkTex.wrapS = checkTex.wrapT = THREE.RepeatWrapping;
   checkTex.repeat.set(3, 3);
-  const matCheckFloor = new THREE.MeshStandardMaterial({ map: checkTex, roughness: 0.55 });
+  const matCheckFloor = toon('#ffffff', { map: checkTex });
   addBox(barber, 8.0, 6.2, 0.06, -8.0, 3.1, -0.03, matCheckFloor, 'barber_checkered_floor', 'stone', { cast: false });
 
   // 4 enclosing walls (back, left, right divider to bedroom, front 4th wall with arched window + doorway + lintel)
@@ -240,7 +240,7 @@ export function build(THREE, scene, film, ctx) {
   poleTex.wrapS = poleTex.wrapT = THREE.RepeatWrapping;
   const poleSpin = new THREE.Mesh(
     new THREE.CylinderGeometry(0.115, 0.115, 0.94, 20),
-    new THREE.MeshStandardMaterial({ map: poleTex, roughness: 0.25 })
+    toon('#ffffff', { map: poleTex })
   );
   poleSpin.name = 'barber_pole_spiral';
   poleSpin.userData.role = 'glass';

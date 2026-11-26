@@ -83,8 +83,8 @@ export function build(THREE, scene, film, ctx) {
   const matBrass       = pbr ? pbr.metal('brass', { color: '#e6b842' }) : toon('#e6b842');
   const matGold        = pbr ? pbr.metal('gold', { color: '#ffd04c' }) : toon('#ffd04c');
   const matSteel       = pbr ? pbr.metal('steel', { color: '#8e99aa' }) : toon('#8e99aa');
-  const matPinkCeramic = new THREE.MeshPhysicalMaterial({ color: '#f5a0b8', roughness: 0.16, metalness: 0.02, clearcoat: 0.9, clearcoatRoughness: 0.08 });
-  const matSnout       = new THREE.MeshPhysicalMaterial({ color: '#f7b8ca', roughness: 0.20, clearcoat: 0.8 });
+  const matPinkCeramic = pbr ? pbr.metal('wet', { color: '#f5a0b8', rough: 0.14, finish: 'smooth', nscale: 0.06, coat: 1, coatRough: 0.06, metal: 0 }) : toon('#f5a0b8');
+  const matSnout       = pbr ? pbr.metal('wet', { color: '#f7b8ca', rough: 0.18, finish: 'smooth', nscale: 0.06, coat: 0.85, coatRough: 0.08, metal: 0 }) : toon('#f7b8ca');
   const matInk         = toon(INK);
   const matEmerald     = toon('#2e9c58');
   const matSoftbox     = new THREE.MeshBasicMaterial({ color: '#fffaf0', toneMapped: false });

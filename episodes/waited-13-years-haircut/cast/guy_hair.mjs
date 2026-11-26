@@ -1,22 +1,12 @@
-// Episode-local hair & character builder v2 for "He Waited 13 Years For A Haircut"
+// Episode-local hair & character builder v3 for "He Waited 13 Years For A Haircut"
 // Lives strictly inside episodes/waited-13-years-haircut/cast/ — NEVER edits templates/vector2d_characters/.
 // Follows VIEW_RULES.md (rules 18-19, 25-26), CB_RULES.md sec 7 (continuity) & sec 9 (ONE CHARACTER FIRST).
 //
-// v2 audit fixes over v1 (after inspecting hair_sheet_v1.png):
-//  1. Back-view seam ELIMINATED (stages 2-5): in H.view === 'back', spec.hat draws ONE single unbroken
-//     crown-to-hem silhouette starting from the exact headEdge(a, 'rick') crown curve down to the feathered
-//     lock tips (withHair's back cap is skipped in back view and S.backOver returns [] -> zero neck shelf!).
-//  2. Cape look ELIMINATED (stages 3-5, all 4 views): rich 3-tone vertical gradient, lit-side bright rim
-//     hugging the full outer edge, full-length curved glossy sheen ribbons down to 90%+ length, lower 45%
-//     sculpted into 6-7 distinct pointed/feathered hair locks with crisp dark ink lock-separation lines,
-//     plus a subtle center V-part/split around the legs on waist & knees stages.
-//  3. Stage 2 ("ears") boxy block FIXED in side & back views: hair_lib's boxy longHair disabled (long: null);
-//     custom shaggy ear-to-collar feathered locks curve naturally around jawline & nape in all 4 views.
-//  4. Stage 6 ("short_braid") braid MASSIVE & CONTINUITY-MATCHED (~590 px total length, y = 406..996):
-//     raised forearm (holdY = 468), lush cut top bundle above fist, proper 5-arg wrapFist(hx, hy, 27, 90, kn, INK)
-//     (fixing v1's missing ax -> NaN bug), BOTH ONE-RED (#cf2e2e) elastic ties 100% unobstructed, 11 thick
-//     overlapping diagonal cross-plait lobes with per-lobe sheen streaks, and a 3-lock silky brush tip near floor.
-//  5. Stages 1 & 6 back view keep locked hair_lib sidePart nape (VIEW_RULES.md Rule 25 white nape crescent).
+// v3 addition (Stage 3 Part A1 carry-over fix):
+//  - Adds 7th hair state: `knees_braided` (thick braided ponytail hanging down his back to the knees,
+//    both ONE-RED #cf2e2e elastic ties, same diagonal cross-plait lobes as `short_braid`, clean in all
+//    4 views: front, 34, side, back) used from S2->S3 join (f1183) up to "Snip." (f1282).
+// v2 approved fixes preserved intact (stages 1-6 untouched in geometry/look).
 
 import { bibleChar } from '../../../templates/vector2d_characters/code/bible_sizes.mjs';
 import { buildChar } from '../../../templates/vector2d_characters/code/castkit.mjs';
@@ -30,12 +20,13 @@ export const GUY_OUTFIT_PAL = { a: '#257c7a', b: '#f4f2ec', c: '#2e3440' };
 export const BRAID_TIE_RED = '#cf2e2e';   // The ONE RED hero accent from LOOK_BIBLE.md
 
 export const GUY_HAIR_STAGES = [
-  { key: 'short',       label: '1. Short (2013)',           note: 'Neat side-part above ears' },
-  { key: 'ears',        label: '2. Past Ears (2016)',       note: 'Shaggy feathered locks over ears' },
-  { key: 'shoulders',   label: '3. Past Shoulders (2019)',  note: 'Glossy locks past shoulders (y ~ 495)' },
-  { key: 'waist',       label: '4. Past Waist (2026)',      note: 'Separated locks past waist (y ~ 720)' },
-  { key: 'knees',       label: '5. Past Knees (Nov 2026)',  note: 'Full locks past knees (y ~ 884)' },
-  { key: 'short_braid', label: '6. Short + Braid in Hand',  note: '2013 cut + ~590 px bound braid' },
+  { key: 'short',         label: '1. Short (2013)',             note: 'Neat side-part above ears' },
+  { key: 'ears',          label: '2. Past Ears (2016)',         note: 'Shaggy feathered locks over ears' },
+  { key: 'shoulders',     label: '3. Past Shoulders (2019)',    note: 'Glossy locks past shoulders (y ~ 495)' },
+  { key: 'waist',         label: '4. Past Waist (2026)',        note: 'Separated locks past waist (y ~ 720)' },
+  { key: 'knees',         label: '5. Past Knees (Nov 2026)',    note: 'Full locks past knees (y ~ 884)' },
+  { key: 'short_braid',   label: '6. Short + Braid in Hand',    note: '2013 cut + ~590 px bound braid' },
+  { key: 'knees_braided', label: '7. Knees Braided (Pre-Snip)', note: 'Bound knee-length braid on head (f1183-f1282)' },
 ];
 
 const f = v => (+v).toFixed(1);
@@ -547,6 +538,148 @@ function drawHeldBraid(hx, hy, kn, defs) {
 }
 
 // =====================================================================================
+// 3B. STAGE 7: KNEES BRAIDED ON HEAD (Pre-Snip, f1183-f1282)
+//     One thick braided ponytail hanging down his back to his knees (y ~ 892),
+//     BOTH ONE-RED (#cf2e2e) elastic ties clearly visible, same diagonal cross-plait lobes
+//     as Stage 6 (`short_braid`), rendered cleanly across all 4 views (front, 34, side, back).
+// =====================================================================================
+function drawBraidColumn(bx, yTieTop, yTieBot, yTipEnd, sc, gid, T) {
+  const out = [];
+  const segs = 11;
+  const braidH = yTieBot - (yTieTop + 6 * sc);
+  const segStep = braidH / segs;
+
+  // 11 thick overlapping diagonal cross-plait lobes (identical style to Stage 6 short_braid)
+  for (let i = 0; i < segs; i++) {
+    const t = i / (segs - 1);
+    const cy = yTieTop + 16 * sc + i * segStep;
+    const rx = 34 * sc * (1 - 0.36 * t);
+    const ry = segStep * 0.74;
+    const side = i % 2 ? 1 : -1;
+    const cxLobe = bx + side * (11 * sc * (1 - 0.30 * t));
+    const rot = side * 20;
+    out.push(
+      `<g transform="rotate(${f(rot)} ${f(cxLobe)} ${f(cy)})">` +
+        `<ellipse cx="${f(cxLobe)}" cy="${f(cy)}" rx="${f(rx)}" ry="${f(ry)}" fill="url(#${gid})" stroke="${INK}" stroke-width="${f(8.2 * sc)}"/>` +
+        brush(cxLobe - rx * 0.50, cy - ry * 0.38, cxLobe - rx * 0.22, cy - ry * 0.04, cxLobe - rx * 0.02, cy + ry * 0.36, 6.5 * sc * (1 - 0.25 * t), { col: T.lt, tip: 0.16 }) +
+        brush(cxLobe - rx * 0.54, cy - ry * 0.24, cxLobe - rx * 0.34, cy - ry * 0.02, cxLobe - rx * 0.22, cy + ry * 0.22, 3.0 * sc * (1 - 0.25 * t), { col: T.ref, tip: 0.12 }) +
+        brush(cxLobe + rx * 0.18, cy - ry * 0.30, cxLobe + rx * 0.26, cy + ry * 0.05, cxLobe + rx * 0.12, cy + ry * 0.40, 3.4 * sc * (1 - 0.25 * t), { col: T.dk, tip: 0.12 }) +
+      `</g>`
+    );
+  }
+
+  // Silky 3-lock tapered brush tip past knees
+  out.push(
+    `<path d="M${f(bx - 18 * sc)},${f(yTieBot + 2 * sc)} ` +
+    `Q${f(bx - 30 * sc)},${f(yTieBot + 34 * sc)} ${f(bx - 14 * sc)},${f(yTipEnd - 10 * sc)} ` +
+    `Q${f(bx - 8 * sc)},${f(yTieBot + 50 * sc)} ${f(bx - 2 * sc)},${f(yTipEnd)} ` +
+    `Q${f(bx + 10 * sc)},${f(yTieBot + 50 * sc)} ${f(bx + 16 * sc)},${f(yTipEnd - 12 * sc)} ` +
+    `Q${f(bx + 28 * sc)},${f(yTieBot + 32 * sc)} ${f(bx + 18 * sc)},${f(yTieBot + 2 * sc)} Z" fill="url(#${gid})" stroke="${INK}" stroke-width="${f(8 * sc)}" stroke-linejoin="round"/>`,
+    brush(bx - 11 * sc, yTieBot + 12 * sc, bx - 14 * sc, yTieBot + 36 * sc, bx - 8 * sc, yTipEnd - 14 * sc, 5.4 * sc, { col: T.lt, tip: 0.12 }),
+    brush(bx + 1 * sc,  yTieBot + 14 * sc, bx + 0 * sc,  yTieBot + 40 * sc, bx - 1 * sc, yTipEnd - 8 * sc,  4.2 * sc, { col: T.lt2, tip: 0.12 })
+  );
+
+  // BOTH ONE-RED (#cf2e2e) elastic tie bands — crisp & unobstructed
+  const tieBand = (y, hw, hh) =>
+    `<rect x="${f(bx - hw * sc)}" y="${f(y - (hh * sc) / 2)}" width="${f(hw * 2 * sc)}" height="${f(hh * sc)}" rx="${f((hh * sc) / 2)}" fill="${BRAID_TIE_RED}" stroke="${INK}" stroke-width="${f(5.5 * sc)}"/>` +
+    `<path d="M${f(bx - hw * 0.62 * sc)},${f(y - hh * 0.16 * sc)} L${f(bx + hw * 0.22 * sc)},${f(y - hh * 0.16 * sc)}" stroke="#ff9c9c" stroke-width="${f(3.6 * sc)}" stroke-linecap="round"/>`;
+  out.push(
+    tieBand(yTieTop, 33, 18),
+    tieBand(yTieBot, 23, 15)
+  );
+  return out;
+}
+
+function drawBackBraidedHair(H) {
+  const K = 1.62;
+  const sc = 1 / K;
+  const lyTieTop = (352 - H.hy) / K;
+  const lyTieBot = (824 - H.hy) / K;
+  const lyTipEnd = (892 - H.hy) / K;
+  const T = makeHairTones(GUY_HAIR_COL);
+  const gid = nid('kbg'), cid = nid('kbc');
+
+  // Unified gathered crown funnel: exact headEdge crown curve -> smooth taper into nape top red tie (ZERO neck seam!)
+  const crownPts = [];
+  const N = 40;
+  for (let k = 0; k <= N; k++) {
+    const a = Math.PI + (Math.PI * k) / N;
+    crownPts.push(crownEdge(a, 18, 12, 1.4, 'rick'));
+  }
+  const [lxL0, lyL0] = crownPts[0];
+  const [lxR0, lyR0] = crownPts[crownPts.length - 1];
+  const neckW = 24 * sc;
+
+  const crownD =
+    'M' + crownPts.map(p => `${f(p[0])},${f(p[1])}`).join(' L') +
+    ` C${f(lxR0 + 2)},${f(lyR0 + 42)} ${f(neckW + 26)},${f(lyTieTop - 16)} ${f(neckW)},${f(lyTieTop + 4)}` +
+    ` L${f(-neckW)},${f(lyTieTop + 4)}` +
+    ` C${f(-neckW - 26)},${f(lyTieTop - 16)} ${f(lxL0 - 2)},${f(lyL0 + 42)} ${f(lxL0)},${f(lyL0)} Z`;
+
+  // Pulled-back glossy combing strands converging cleanly into the nape tie
+  const gatherLines = [
+    brush(-74, -56, -54, 18, -14, lyTieTop - 2, 6.2, { col: T.lt, tip: 0.14 }),
+    brush(-46, -74, -34, 8,  -7,  lyTieTop - 4, 4.8, { col: T.lt2, tip: 0.14 }),
+    brush(-68, -62, -52, 6,  -12, lyTieTop - 8, 2.8, { col: T.ref, tip: 0.12 }),
+    brush(18,  -72, 14,  10,  4,  lyTieTop - 4, 3.6, { col: T.dk, tip: 0.12 }),
+    brush(58,  -56, 44,  18,  12, lyTieTop - 2, 3.6, { col: T.dk, tip: 0.12 }),
+  ];
+
+  const braidParts = drawBraidColumn(0, lyTieTop, lyTieBot, lyTipEnd, sc, gid, T);
+
+  return [
+    `<g transform="translate(${f(H.cx)},${f(H.hy)})">` +
+      `<defs>${gradDef(gid, -118, lyTipEnd + 10, T)}<clipPath id="${cid}"><path d="${crownD}"/></clipPath></defs>` +
+      `<path d="${crownD}" fill="url(#${gid})" stroke="none"/>` +
+      `<g clip-path="url(#${cid})">` +
+        `<rect x="28" y="-128" width="120" height="${f(lyTieTop + 160)}" fill="#140d18" opacity="0.16"/>` +
+        gatherLines.join('') +
+      `</g>` +
+      `<path d="${crownD}" fill="none" stroke="${INK}" stroke-width="9.2" stroke-linejoin="round" stroke-linecap="round"/>` +
+      braidParts.join('') +
+    `</g>`,
+  ];
+}
+
+function drawBehindBraidedHair({ cx, bodyTop, view, dir = 1, defs }) {
+  if (view === 'back') return [];
+  const K = 1.62;
+  const hy = bodyTop - 100 * K * 0.78;   // ~206.6
+  const T = makeHairTones(GUY_HAIR_COL);
+  const gid = nid('kbg2');
+  const yTieTop = view === 'side' ? 356 : 366;
+  const yTieBot = 824;
+  const yTipEnd = 892;
+  defs.push(gradDef(gid, hy - 20, yTipEnd + 16, T));
+
+  // Position the thick braid cleanly outside the hoodie silhouette so BOTH red ties & cross-plait lobes read clearly
+  const bx = view === 'side'
+    ? cx - dir * 138
+    : view === '34'
+      ? cx - dir * 170
+      : cx + 178;
+
+  // Smooth gathered nape hair curve connecting head crown/nape directly into the top red tie
+  const napeStartX = view === 'side'
+    ? cx - dir * 112
+    : view === '34'
+      ? cx - dir * 92
+      : cx + 96;
+  const napeTopY = hy + 12;
+  const neckD =
+    `M${f(napeStartX - 32)},${f(napeTopY)} ` +
+    `C${f(napeStartX - 18)},${f(napeTopY + 78)} ${f(bx - 32)},${f(yTieTop - 52)} ${f(bx - 26)},${f(yTieTop + 4)} ` +
+    `L${f(bx + 26)},${f(yTieTop + 4)} ` +
+    `C${f(bx + 30)},${f(yTieTop - 56)} ${f(napeStartX + 46)},${f(napeTopY + 64)} ${f(napeStartX + 42)},${f(napeTopY)} Z`;
+
+  return [
+    `<path d="${neckD}" fill="url(#${gid})" stroke="${INK}" stroke-width="10" stroke-linejoin="round"/>`,
+    brush(napeStartX, napeTopY + 18, (napeStartX + bx) * 0.5 - 8, (napeTopY + yTieTop) * 0.5, bx - 10, yTieTop - 8, 7.5, { col: T.lt, tip: 0.14 }),
+    ...drawBraidColumn(bx, yTieTop, yTieBot, yTipEnd, 1.0, gid, T),
+  ];
+}
+
+// =====================================================================================
 // 4. PUBLIC STAGE BUILDER
 // =====================================================================================
 export async function buildGuyStage(stageKey, x = 300) {
@@ -564,6 +697,28 @@ export async function buildGuyStage(stageKey, x = 300) {
   if (stageKey === 'short' || stageKey === 'short_braid') {
     // Locked kit short haircut — back view keeps VIEW_RULES.md Rule 25 approved white nape crescent
     spec = withHair(spec, 'sidePart', { col: GUY_HAIR_COL });
+  } else if (stageKey === 'knees_braided') {
+    // Stage 7: knee-length hair gathered into ONE thick red-tied braid hanging down his back (f1183-f1282)
+    spec = withHair(spec, 'longStraight', {
+      col: GUY_HAIR_COL,
+      over: {
+        top: 18,
+        side: 12,
+        sideIn: 78,
+        sideLow: 42,
+        drop: 30,
+        bd: 42,
+        napeY: 80,
+        fr: [-44, -58, -70, -56, -44],
+        long: null,
+      },
+    });
+    const prevHat = spec.hat;
+    spec.hat = H => (H.view === 'back' ? drawBackBraidedHair(H) : (prevHat ? prevHat(H) : []));
+    spec.dress = S => {
+      S.behind = ctx => drawBehindBraidedHair(ctx);
+      S.backOver = () => [];
+    };
   } else if (stageKey === 'ears') {
     // Stage 2: grown-out shaggy curtains covering ears & brushing collar (NO boxy hair_lib longHair!)
     spec = withHair(spec, 'sidePart', {

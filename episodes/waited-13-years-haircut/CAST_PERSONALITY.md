@@ -1,8 +1,8 @@
-# CAST PERSONALITY: He Waited 13 Years For A Haircut (Stage 2, v1)
+# CAST PERSONALITY: He Waited 13 Years For A Haircut (Stage 3, v2 — Carry-Over Synced)
 
 Rules followed: `CB_RULES.md` sec 4 (`ONE FIXED SIGNATURE DETAIL`), sec 5 (character personality & contrast), sec 9 (`ONE CHARACTER FIRST`, locked character bible), `SKILL.md` (instant-read traits, 3 locked body sizes + story forms), `SI-A7` (bent poses).
 All 6 cast roles are picked from the locked character bible (`templates/vector2d_characters/code/bible_sizes.mjs` `bibleChar(name)`) and dressed from the locked 500-outfit library (`templates/vector2d_characters/code/outfit_lib.mjs` + `outfits_200.mjs` / `outfits_300.mjs`). **Zero edits to `templates/vector2d_characters/`.**
-The guy's 6-stage growing hair lives exclusively inside `episodes/waited-13-years-haircut/cast/guy_hair.mjs`.
+The guy's 7-stage growing hair lives exclusively inside `episodes/waited-13-years-haircut/cast/guy_hair.mjs`.
 
 **Silhouette & Colour Separation (Zero Overlap, Zero Red Clothing):**
 - **The Guy:** `standard` (`size: 'standard'`) — Deep Teal zip hoodie (`#257c7a`) + glossy espresso-black hair (`#2a222b`).
@@ -11,19 +11,19 @@ The guy's 6-stage growing hair lives exclusively inside `episodes/waited-13-year
 - **The Mom:** `lady` — Olive-Sage knit cardigan (`#5e7e46`) + chestnut low bun.
 - **The Kids (x2):** `kid` — Kid A in Amber/Denim dungarees (`#e69b2e` / `#3b65a4`); Kid B in Sky/Gold block tee (`#4ca6c9` / `#f2c83b`).
 - **The Wig Maker:** `elder` — Plum-Violet artisan blouse/skirt (`#6c4284`) + silver-grey curls/bun + yellow tape measure.
-*(ONE RED `#cf2e2e` is reserved strictly for the barber pole, delay stamps, and braid tie — never on any outfit.)*
+*(ONE RED `#cf2e2e` is reserved strictly for the intact virgin braid's elastic ties ONLY — never on any outfit, never on the navy/gold/cream barber pole, never on the amber-orange delay cards, never on the tan price-tag twine.)*
 
 ---
 
 ## 1. THE GUY (Hero — Calm Strategist)
 - **Locked bible base:** `bibleChar('newdad')` (`sheet13.mjs`, mapped by `bibleSpec` to `form: 'standard'`, `size: 'standard'`; `bodyTop: 333, bodyBot: 695, headK: 1.62`; sheet props/hat/details stripped before `dress()`).
 - **Outfit (`outfits_200.mjs` line 42):** `hoodieZip`, palette `{ a: '#257c7a', b: '#f4f2ec', c: '#2e3440' }` (deep teal zip hoodie, white drawstrings, charcoal trim).
-- **Hair (episode-local `cast/guy_hair.mjs`):** Glossy espresso-black `#2a222b` across 6 stages: `short` (2013), `ears` (2016), `shoulders` (2019–2025), `waist` (early 2026), `knees` (late 2026), `short_braid` (post-snip neat 2013 cut holding intact bound braid).
+- **Hair (episode-local `cast/guy_hair.mjs`):** Glossy espresso-black `#2a222b` across **7 stages**: `short` (2013), `ears` (2016), `shoulders` (2019–2025), `waist` (early 2026), `knees` (late 2026), `short_braid` (post-snip neat 2013 cut holding intact bound braid), and `knees_braided` (Nov 2026 midnight walk-in `f1183–f1282`: knee-length hair braided down his back with both ONE RED ties, ready for `"Snip."`).
 - **Instant-read traits (`SKILL.md`):** Relaxed posture, steady half-lidded eyes, quiet amused smile; never rushes, never argues, never explains.
 - **ONE fixed signature detail (`CB_RULES.md` sec 4):** Crisp white hoodie drawstrings with tiny silver tips hanging evenly at his collar in every stage and view.
 - **Temperament & rhythm:** Unflappable, economical movement; slow calm brushing strokes and knowing micro-smiles while everyone around him overreacts.
 - **Speech:** Speaks **L01** (`"I'll cut my hair when GTA VI comes out."` — bold, grinning, hand raised to stop scissors). Silent for the rest of the film; answers Mom's scissors with a quiet shrug and the Barber's laughter with a calm smile.
-- **Views needed:** `front`, `34`, `side`, `back` (all 4 views tested across all 6 stages in `hair_sheet_v1.png`).
+- **Views needed:** `front`, `34`, `side`, `back` (all 4 views tested across all 7 stages in `hair_sheet_v3.png`).
 - **Bent poses (`SI-A7`):** Seated in barber chair (`chairPose`, L01–L02), seated at gaming desk (`chairPose`, L03, L05, L30), bending to place intact braid into shipping box (`bend_down` + `hand_at`, L24).
 
 ## 2. THE BARBER (Jovial Rival & Foil)
@@ -84,4 +84,4 @@ The guy's 6-stage growing hair lives exclusively inside `episodes/waited-13-year
 - **Temperament & rhythm:** Measured, reverent, decisive — inspects the pristine braid under her warm lamp, stretches the tape measure with crisp precision, and slides fat cash stacks across the counter without hesitation.
 - **Speech:** Never speaks (her expert hands and cash stacks carry the `"You see"` twist).
 - **Views needed:** `front`, `34`, `side`.
-- **Bent poses (`SI-A7`):** Slight workbench lean (`bend_down` + `hand_at`) holding tape measure along stretched braid and hanging `$` price tags on the display stand (L25–L27).
+- **Bent poses (`SI-A7`):** Slight workbench lean (`bend_down` + `hand_at`) pushing dye/bleach/shears off the bench, stretching tape measure along the braid, and clipping the `$500` / `$1,200` / `$2,500` price tags directly onto the cut braid Guy holds against the back of his head (L25–L27).

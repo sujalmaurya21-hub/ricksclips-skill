@@ -1,14 +1,14 @@
-// Renders the 6-stage x 4-view (24-tile) full-body hair test sheet for the Guy.
+// Renders the 7-stage x 4-view (28-tile) full-body hair test sheet for the Guy.
 // Run on Google Colab T4:
 //   node episodes/waited-13-years-haircut/cast/render_hair_sheet.mjs \
-//     /content/drive/MyDrive/RicksClips_Cloud/episodes/waited-13-years-haircut/tests/hair_sheet_v1.png
+//     /content/drive/MyDrive/RicksClips_Cloud/episodes/waited-13-years-haircut/tests/hair_sheet_v3.png
 
 import fs from 'fs';
 import path from 'path';
 import { drawCharacter } from '../../../templates/vector2d_characters/code/char2d.mjs';
 import { GUY_HAIR_STAGES, buildGuyStage } from './guy_hair.mjs';
 
-const outPath = process.argv[2] || 'episodes/waited-13-years-haircut/out/hair_sheet_v1.png';
+const outPath = process.argv[2] || 'episodes/waited-13-years-haircut/out/hair_sheet_v3.png';
 
 // Same 3-way Playwright import fallback as tools/check_views.mjs
 let chromium;
@@ -48,10 +48,10 @@ const GUIDES = [
 
 let html = `
 <div style="position:absolute;left:${PAD}px;top:12px;font:700 22px sans-serif;color:#1d2538">
-  HE WAITED 13 YEARS FOR A HAIRCUT — ONE-CHARACTER HAIR TEST (6 STAGES × 4 VIEWS)
+  HE WAITED 13 YEARS FOR A HAIRCUT — ONE-CHARACTER HAIR TEST (7 STAGES × 4 VIEWS)
 </div>
 <div style="position:absolute;left:${PAD}px;top:40px;font:500 13px sans-serif;color:#4f5a70">
-  Base: bibleChar('newdad') [standard] · Outfit: hoodieZip (#257c7a) · Hair: #2a222b · Locked templates/ untouched
+  Base: bibleChar('newdad') [standard] · Outfit: hoodieZip (#257c7a) · Hair: #2a222b · ONE RED tie: #cf2e2e · Locked templates/ untouched
 </div>`;
 
 for (let r = 0; r < GUY_HAIR_STAGES.length; r++) {

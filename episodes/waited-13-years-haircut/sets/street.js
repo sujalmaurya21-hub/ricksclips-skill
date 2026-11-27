@@ -1,29 +1,22 @@
-// Set 1: ONE Connected Neighborhood Block — "He Waited 13 Years For A Haircut" (Stage 4 — Part A3/A4/A5 Fix)
+// Set 1: ONE Connected Neighborhood Block — "He Waited 13 Years For A Haircut" (Stage 5 — Part A1/A3/A4/A6 Fix)
 // Covers: barbershop_home_day, street_delays_golden, midnight_cut_night, payoff_bedroom_night
 //
 // Exact build signature (templates/threejs_film/README.md line 19):
 //   export function build(THREE, scene, film, ctx) -> { update(f, t), anchors, room_bounds }
 //
-// Stage 4 Part A fixes:
-//   - A3 Day/Night lighting fix:
-//       * Disabled castShadow on all interior ceilings/roofs and upper headers/dividers so the 32°/26° sun
-//         floods interiors cleanly instead of plunging Barbershop & Bedroom into dark blue shadow.
-//       * Added bright warm cream interior ceiling liners (replacing dark blue roof tiles inside rooms).
-//       * Added warm daylight/golden interior PointLight fills + brighter warm cream/cerulean walls.
-//       * Lifted night interior ambient bounce + stronger overhead pendant & bedside/TV fill pools so night
-//         lower floors stay clearly readable (>= 0.31 mean brightness, CB_RULES 11c).
-//   - A4 Barber chair & Bedroom dressing:
-//       * Rebuilt barber chair in rich warm cognac-tan tufted leather (#9a5d36 with #c28252 piping & #59331c
-//         tuft dimples — ZERO red, NEVER jet-black!) + brushed chrome hydraulic pump, footrest & brass armrests.
-//       * Richly dressed bedroom: framed sunset & sticky-note wall posters, wall game shelf with colorful cases
-//         (teal/gold/cobalt/emerald — NO red), window mullions & warm cream curtains, woven striped rug,
-//         bedside nightstand with glowing lamp & alarm clock, gaming chair at desk, clear bright white pillow.
-//   - A5 Framing & Sign clearance:
-//       * Moved boulevard oak tree from [11.2, -3.2] -> [13.8, -3.1] so "GAME STORE" is 100% unobstructed.
-//       * Lifted storefront posters (z = 2.04 / 1.98) so sidewalk characters never block "DELAYED AGAIN -> NOV 19"
-//         or "GTA VI OUT NOW".
-//       * Added frame-driven dynamic calendar (2013/2016/2019/2025/2026/NOV 19), dynamic delay swap (Y5 f901),
-//         and dynamic floor hair mound reveal (Y9 f1291) inside update(f, t) for the full 1982-frame film!
+// Stage 5 Part A fixes:
+//   - A1 Floor hair mound (f_01275): replaced flat purple spheres (#4c405c/#66567a) with sculpted heaped locks
+//       in Guy's neutral charcoal hair family (#2a222b lifted for night to #3b383d/#545056, ZERO purple),
+//       with curved ink lock dividers (#241c20), lit-side sheen streaks (#8a8e96), and 18 curved floor lock curls.
+//   - A3 Barber chair staging & detail (f_00015, f_01275): moved chair back to [-8.0, 3.85, 0.03] so Guy & Barber
+//       stand beside/in front of it with ZERO body occlusion; rebuilt chair with quilted diamond-tufted leather
+//       CanvasTexture, rolled perimeter piping bolsters, curved chrome armrests + side brackets, upholstered calf
+//       pad, ribbed chrome footrest, twin headrest rods, and hydraulic T-bar pump pedal.
+//   - A4 Night bedroom (f_02065): deepened night bedroom walls/ceiling to twilight navy (#274172/#203762) and
+//       toned down flat moonlight fill so ONE warm bedside lamp pool (white-hot bulb + glowing shade + soft
+//       additive warm light cone + wall wash + floor pool + warm PointLights) + glowing GTA VI TV drive readability.
+//   - A6 Shadow floor lift (p1 >= 0.08 on f_00645 & f_02495): added subtle golden haze + Game Store interior/sidewalk
+//       warm bounce for golden shots, and subtle daylight sky haze + front sidewalk sky bounce for day exterior.
 
 export const BEDROOM_DOOR_W = 1.05;
 export const BEDROOM_DOOR_H = 2.10;
@@ -103,26 +96,73 @@ export function build(THREE, scene, film, ctx) {
 
   // Materials — vivid saturated colours from day one (LOOK_BIBLE.md, CB_RULES 11c + 6b)
   if (isNight) {
-    // CB_RULES 6b: night haze lifts darkest tones to >= 0.08 while keeping night deep blue and readable
-    scene.fog = new THREE.Fog('#4674bc', 10.0, 58.0);
-    scene.add(new THREE.AmbientLight('#82aef0', 0.55));
+    // CB_RULES 6b + A4: deep twilight blue night haze (deeper in payoff bedroom so warm lamp pool leads)
+    scene.fog = new THREE.Fog(showPayoff ? '#1e3564' : '#3a64a8', 11.0, 60.0);
+    scene.add(new THREE.AmbientLight(showPayoff ? '#4c72b4' : '#7ba6e8', showPayoff ? 0.26 : 0.48));
+  } else if (isGolden) {
+    // A6: gentle golden-hour haze + warm fill lifts darkest 1% on sidewalk/window shadow zones (p1 >= 0.08)
+    scene.fog = new THREE.Fog('#dba06e', 11.5, 54.0);
+    scene.add(new THREE.AmbientLight('#ffe0bc', 0.34));
+  } else {
+    // A6: subtle daylight sky haze + cool sky bounce lifts awning/interior shadow floor (p1 >= 0.08)
+    scene.fog = new THREE.Fog('#c4dcf6', 13.5, 62.0);
+    scene.add(new THREE.AmbientLight('#e0efff', 0.34));
   }
-  const matRoad      = relief ? relief('cobble', isNight ? '#4a689c' : '#4e586a', { size: 2.2 }) : toon(isNight ? '#4a689c' : '#4e586a');
-  const matSidewalk  = relief ? relief('tile', isNight ? '#628ac9' : isGolden ? '#d67840' : '#e2884f', { size: 1.5 }) : toon(isNight ? '#628ac9' : '#e2884f');
-  const matCurb      = relief ? relief('stone', isNight ? '#7698ce' : '#d6cfc0', { size: 1.4 }) : toon('#d6cfc0');
-  const matBrickWarm = relief ? relief('brick', isNight ? '#688ec9' : isGolden ? '#e69e4e' : '#f6d288', { size: 1.1 }) : toon('#f6d288');
-  const matBrickGame = relief ? relief('brick', isNight ? '#5c84c4' : isGolden ? '#d68248' : '#4c82c4', { size: 1.1 }) : toon('#4c82c4');
-  const matMintTrim  = relief ? relief('wood', isNight ? '#56a6a4' : '#48ba9a', { size: 1.8 }) : toon('#48ba9a');
-  const matBedWall   = toon(isNight ? '#5c84c8' : '#74aee0');
-  const matShopWall  = toon(isNight ? '#82a0d6' : '#f5dfa8');
-  const matCeilingIn = toon(isNight ? '#7090c8' : '#f6e2b4');
-  const matOak       = relief ? relief('wood', isNight ? '#be8a4c' : '#db9038', { size: 1.6 }) : toon('#db9038');
-  const matWalnut    = relief ? relief('wood', isNight ? '#90623c' : '#80502c', { size: 1.5 }) : toon('#80502c');
-  const matRoof      = relief ? relief('tile', isNight ? '#3c5888' : '#425678', { size: 1.6 }) : toon('#425678');
-  // A4 Barber chair: rich cognac-tan saddle leather (NEVER flat jet-black, ZERO red!)
-  const matLeather   = toon('#b4642e');
-  const matPiping    = toon('#e29a58');
-  const matTuft      = toon('#643a22');
+  const matRoad      = relief ? relief('cobble', isNight ? '#425e90' : '#4e586a', { size: 2.2 }) : toon(isNight ? '#425e90' : '#4e586a');
+  const matSidewalk  = relief ? relief('tile', isNight ? '#587ec0' : isGolden ? '#d67840' : '#e2884f', { size: 1.5 }) : toon(isNight ? '#587ec0' : '#e2884f');
+  const matCurb      = relief ? relief('stone', isNight ? '#6e90c6' : '#d6cfc0', { size: 1.4 }) : toon('#d6cfc0');
+  const matBrickWarm = relief ? relief('brick', isNight ? '#5d82be' : isGolden ? '#e69e4e' : '#f6d288', { size: 1.1 }) : toon('#f6d288');
+  const matBrickGame = relief ? relief('brick', isNight ? '#5278b8' : isGolden ? '#d68248' : '#4c82c4', { size: 1.1 }) : toon('#4c82c4');
+  const matMintTrim  = relief ? relief('wood', isNight ? '#4d9a98' : '#48ba9a', { size: 1.8 }) : toon('#48ba9a');
+  // A4: night bedroom walls read as deep twilight blue (not bright daytime sky blue)
+  const matBedWall   = toon(isNight ? '#274172' : '#74aee0');
+  const matBedCeil   = toon(isNight ? '#203762' : '#f6e2b4');
+  const matShopWall  = toon(isNight ? '#6c8bc4' : '#f5dfa8');
+  const matCeilingIn = toon(isNight ? '#5878b2' : '#f6e2b4');
+  const matOak       = relief ? relief('wood', isNight ? '#b47e42' : '#db9038', { size: 1.6 }) : toon('#db9038');
+  const matWalnut    = relief ? relief('wood', isNight ? '#7c5332' : '#80502c', { size: 1.5 }) : toon('#80502c');
+  const matRoof      = relief ? relief('tile', isNight ? '#304a76' : '#425678', { size: 1.6 }) : toon('#425678');
+  // A3 Barber chair: quilted diamond-tufted cognac saddle leather CanvasTexture (ZERO red, rich tactile grain)
+  const tuftTex = canvasTex(THREE, 512, 512, (c, W, H) => {
+    const gr = c.createLinearGradient(0, 0, W, H);
+    gr.addColorStop(0, '#be6f34'); gr.addColorStop(0.5, '#a45628'); gr.addColorStop(1, '#84411d');
+    c.fillStyle = gr; c.fillRect(0, 0, W, H);
+    // Diamond tuft creases & puffed pillows
+    const cols = 3, rows = 3, cw = W / cols, ch = H / rows;
+    for (let r = 0; r < rows; r++) for (let k = 0; k < cols; k++) {
+      const cx = (k + 0.5) * cw, cy = (r + 0.5) * ch;
+      const rg = c.createRadialGradient(cx - 14, cy - 16, 10, cx, cy, cw * 0.62);
+      rg.addColorStop(0, 'rgba(244, 178, 110, 0.42)');
+      rg.addColorStop(0.65, 'rgba(164, 86, 40, 0.0)');
+      rg.addColorStop(1, 'rgba(66, 28, 12, 0.36)');
+      c.fillStyle = rg; c.fillRect(k * cw, r * ch, cw, ch);
+    }
+    c.strokeStyle = '#5a2b14'; c.lineWidth = 7;
+    for (let i = -3; i <= 6; i++) {
+      c.beginPath(); c.moveTo(i * cw, 0); c.lineTo(i * cw + W, H); c.stroke();
+      c.beginPath(); c.moveTo(i * cw, H); c.lineTo(i * cw + W, 0); c.stroke();
+    }
+    c.strokeStyle = '#df9c5e'; c.lineWidth = 3;
+    for (let i = -3; i <= 6; i++) {
+      c.beginPath(); c.moveTo(i * cw + 5, 0); c.lineTo(i * cw + W + 5, H); c.stroke();
+    }
+    // Recessed leather-covered buttons at diamond intersections
+    for (let r = 1; r < rows; r++) for (let k = 1; k < cols; k++) {
+      const bx = k * cw, by = r * ch;
+      c.fillStyle = '#47210f'; c.beginPath(); c.arc(bx, by, 14, 0, 7); c.fill();
+      c.fillStyle = '#8b4620'; c.beginPath(); c.arc(bx - 2, by - 2, 9, 0, 7); c.fill();
+      c.fillStyle = '#e5a76c'; c.beginPath(); c.arc(bx - 5, by - 5, 3, 0, 7); c.fill();
+    }
+    // Perimeter saddle-stitch border
+    c.strokeStyle = '#5a2b14'; c.lineWidth = 10; c.strokeRect(12, 12, W - 24, H - 24);
+    c.setLineDash([12, 8]); c.strokeStyle = '#f2c084'; c.lineWidth = 3; c.strokeRect(24, 24, W - 48, H - 48);
+    c.setLineDash([]);
+  });
+  const matLeatherTuft = toon('#ffffff', { map: tuftTex });
+  const matLeather   = toon('#a45628');
+  const matPiping    = toon('#e09a58');
+  const matTuft      = toon('#542914');
+  const matRubber    = toon('#3c4352');
   const matIndigo    = toon('#365794');
   const matPillow    = toon('#fbf9f3');
   const matNavy      = toon('#284476');
@@ -131,7 +171,8 @@ export function build(THREE, scene, film, ctx) {
   const matSteel     = pbr ? pbr.metal('steel', { color: '#dce6f4', rough: 0.22 }) : toon('#dce6f4');
   const matBrass     = pbr ? pbr.metal('brass', { color: '#f0be38' }) : toon('#f0be38');
   const matGlass     = new THREE.MeshStandardMaterial({ color: isNight ? '#8eb4f0' : '#bfe2ff', transparent: true, opacity: 0.22, roughness: 0.12, metalness: 0.12, depthWrite: false });
-  const matBulb      = new THREE.MeshBasicMaterial({ color: '#fff4d4', toneMapped: false });
+  const matBulb      = new THREE.MeshBasicMaterial({ color: '#fff8de', toneMapped: false });
+  const matBulbHot   = new THREE.MeshBasicMaterial({ color: '#ffffff', toneMapped: false });
 
   const root = new THREE.Group();
   root.name = 'street_connected_world';
@@ -202,20 +243,24 @@ export function build(THREE, scene, film, ctx) {
   addBox(barber, 8.2, 6.4, 0.30, -8.0, 3.1, 3.85, matRoof, 'barber_ceiling_roof', 'roof', { cast: false, recv: false });
   addBox(barber, 7.6, 0.85, 0.18, -8.0, -0.40, 3.05, matNavy, 'barber_awning_canopy', 'cloth', { rx: 0.26, cast: false });
 
-  // Interior lighting (A3 + Stage 4 Fix: bright warm daylight fill, lifted night floor & moon bounce)
+  // Interior lighting (A3 + A6: bright warm daylight fill + front sidewalk sky bounce; lifted night floor & warm pendant pool)
   if (!isNight) {
-    const bFill = new THREE.PointLight(isGolden ? '#ffd699' : '#fff4de', 2.8, 14.0, 1.1);
+    const bFill = new THREE.PointLight(isGolden ? '#ffd699' : '#fff4de', 3.4, 14.0, 1.05);
     bFill.position.copy(B2T([-8.0, 2.0, 2.75]));
     barber.add(bFill);
+    // A6: soft front sidewalk sky-bounce lifts deepest awning/braid shadows on day exterior lineup (f_02495 p1 >= 0.08)
+    const bSideFill = new THREE.PointLight(isGolden ? '#ffdca6' : '#eaf4ff', 2.9, 16.0, 1.0);
+    bSideFill.position.copy(B2T([-8.0, -3.2, 2.10]));
+    barber.add(bSideFill);
   } else {
-    const bMoon = new THREE.PointLight('#90bef8', 3.4, 15.0, 1.0);
+    const bMoon = new THREE.PointLight('#7daef0', 2.6, 15.0, 1.0);
     bMoon.position.copy(B2T([-8.0, 0.8, 2.35]));
     barber.add(bMoon);
-    const pLight = new THREE.PointLight('#ffdc8e', 5.2, 13.0, 1.1);
-    pLight.position.copy(B2T([-8.0, 2.8, 2.55]));
+    const pLight = new THREE.PointLight('#ffd478', 5.6, 13.0, 1.1);
+    pLight.position.copy(B2T([-8.0, 3.2, 2.55]));
     barber.add(pLight);
     const bFloor = new THREE.PointLight('#ffdca8', 3.4, 10.0, 1.0);
-    bFloor.position.copy(B2T([-8.0, 1.7, 1.25]));
+    bFloor.position.copy(B2T([-8.0, 2.0, 1.20]));
     barber.add(bFloor);
   }
 
@@ -257,52 +302,84 @@ export function build(THREE, scene, film, ctx) {
   poleGlobe.position.set(0, 2.13, 0);
   poleGroup.add(poleGlobe);
 
-  // A4 REBUILT BARBER CHAIR: rich cognac-tan tufted leather + piping + chrome hydraulics + pump pedal + brass arms
+  // A3 REBUILT & REPOSITIONED BARBER CHAIR ([-8.0, 3.85, 0.03] so Guy & Barber stand beside/in front with ZERO occlusion!)
+  // Sculpted real parts: stepped chrome pedestal, hydraulic pump T-pedal, quilted tufted leather seat & backrest,
+  // rolled bolster piping cylinders, curved chrome loop armrests with rear brackets & leather pads, angled calf pad,
+  // ribbed flip-down chrome footrest with rubber tread strips, and twin-rod contoured headrest.
   const chair = new THREE.Group();
   chair.name = 'barber_chair_seat';
-  chair.position.copy(B2T([-8.0, 2.95, 0.03]));
+  chair.position.copy(B2T([-8.0, 3.85, 0.03]));
   barber.add(chair);
-  addCyl(chair, 0.36, 0.41, 0.065, 22, 0, 0, 0.0, matSteel, 'chair_chrome_base', 'metal');
-  addCyl(chair, 0.38, 0.39, 0.018, 22, 0, 0, 0.062, matBrass, 'chair_base_brass_ring', 'metal');
-  addCyl(chair, 0.075, 0.095, 0.42, 16, 0, 0, 0.07, matSteel, 'chair_hydraulic_stem', 'metal');
-  addBox(chair, 0.28, 0.06, 0.035, 0.34, 0.16, 0.20, matSteel, 'chair_hydraulic_pedal', 'metal');
-  // Padded seat cushion + warm tan piping trim
-  addBox(chair, 0.66, 0.56, 0.15, 0, 0, 0.48, matLeather, 'chair_seat_cushion', 'cloth');
-  addBox(chair, 0.68, 0.58, 0.032, 0, 0, 0.61, matPiping, 'chair_seat_piping', 'cloth');
-  // Tufted backrest + side bolsters + 6 button dimples
-  addBox(chair, 0.64, 0.16, 0.62, 0, 0.22, 0.62, matLeather, 'chair_backrest', 'cloth', { rx: 0.08 });
-  addBox(chair, 0.68, 0.05, 0.64, 0, 0.21, 0.62, matPiping, 'chair_back_piping', 'cloth', { rx: 0.08 });
-  for (const tx of [-0.18, 0, 0.18]) for (const tz of [0.80, 1.04]) {
-    addCyl(chair, 0.022, 0.022, 0.025, 10, tx, 0.135, tz, matTuft, `chair_tuft_${tx}_${tz}`, 'cloth', [Math.PI / 2, 0, 0]);
-  }
-  // Chrome headrest stem + contoured cognac headrest cushion
-  addCyl(chair, 0.020, 0.020, 0.16, 10, 0, 0.25, 1.22, matSteel, 'chair_headrest_stem', 'metal');
-  addBox(chair, 0.30, 0.12, 0.17, 0, 0.25, 1.32, matLeather, 'chair_headrest', 'cloth');
-  addBox(chair, 0.32, 0.03, 0.18, 0, 0.24, 1.32, matPiping, 'chair_headrest_piping', 'cloth');
-  // Chrome struts + brass & padded leather armrests + footrest plate
+  // 1. Stepped cast-chrome pedestal + brass knurled ring + ribbed hydraulic column + T-bar pump pedal
+  addCyl(chair, 0.37, 0.42, 0.055, 24, 0, 0, 0.0, matSteel, 'chair_chrome_base_lower', 'metal');
+  addCyl(chair, 0.31, 0.35, 0.032, 24, 0, 0, 0.055, matSteel, 'chair_chrome_base_upper', 'metal');
+  addCyl(chair, 0.355, 0.365, 0.016, 24, 0, 0, 0.052, matBrass, 'chair_base_brass_ring', 'metal');
+  addCyl(chair, 0.082, 0.098, 0.40, 18, 0, 0, 0.08, matSteel, 'chair_hydraulic_stem', 'metal');
+  addCyl(chair, 0.115, 0.115, 0.045, 18, 0, 0, 0.10, matBrass, 'chair_hydraulic_collar', 'metal');
+  // Hydraulic foot pump lever + rubber pedal bar (extends to rear-right)
+  addCyl(chair, 0.018, 0.018, 0.36, 10, 0.24, 0.18, 0.18, matSteel, 'chair_pump_arm', 'metal', [0, 0, Math.PI / 2 - 0.16]);
+  addCyl(chair, 0.024, 0.024, 0.16, 10, 0.40, 0.21, 0.16, matRubber, 'chair_pump_pedal_rubber', 'metal', [Math.PI / 2, 0, 0]);
+  // 2. Upholstered seat frame + quilted diamond-tufted seat cushion + rolled front/side piping bolsters
+  addBox(chair, 0.62, 0.56, 0.05, 0, 0, 0.44, matSteel, 'chair_seat_chassis', 'metal');
+  addBox(chair, 0.64, 0.54, 0.14, 0, 0, 0.49, matLeatherTuft, 'chair_seat_cushion', 'cloth');
+  addCyl(chair, 0.070, 0.070, 0.64, 14, 0, -0.27, 0.49, matLeather, 'chair_seat_front_roll', 'cloth', [0, 0, Math.PI / 2]);
+  addCyl(chair, 0.022, 0.022, 0.65, 12, 0, -0.28, 0.60, matPiping, 'chair_seat_piping_front', 'cloth', [0, 0, Math.PI / 2]);
   for (const s of [-1, 1]) {
-    addBox(chair, 0.05, 0.06, 0.24, s * 0.35, -0.18, 0.54, matSteel, `chair_arm_post_f_${s > 0 ? 'r' : 'l'}`, 'metal');
-    addBox(chair, 0.05, 0.06, 0.24, s * 0.35,  0.16, 0.54, matSteel, `chair_arm_post_b_${s > 0 ? 'r' : 'l'}`, 'metal');
-    addBox(chair, 0.09, 0.52, 0.055, s * 0.35, -0.01, 0.76, matBrass, `chair_arm_${s > 0 ? 'r' : 'l'}`, 'metal');
-    addBox(chair, 0.075, 0.38, 0.032, s * 0.35, -0.01, 0.81, matLeather, `chair_arm_pad_${s > 0 ? 'r' : 'l'}`, 'cloth');
+    addCyl(chair, 0.020, 0.020, 0.54, 12, s * 0.32, 0.0, 0.61, matPiping, `chair_seat_piping_${s > 0 ? 'r' : 'l'}`, 'cloth', [Math.PI / 2, 0, 0]);
   }
-  addBox(chair, 0.44, 0.22, 0.036, 0, -0.44, 0.16, matSteel, 'chair_footrest', 'metal');
-  addBox(chair, 0.38, 0.04, 0.025, 0, -0.44, 0.19, matBrass, 'chair_footrest_bar', 'metal');
+  // 3. Contoured diamond-tufted backrest + rolled wing bolsters + curved top piping + chrome back shell
+  addBox(chair, 0.60, 0.13, 0.60, 0, 0.24, 0.62, matLeatherTuft, 'chair_backrest_tufted', 'cloth', { rx: 0.08 });
+  addBox(chair, 0.62, 0.04, 0.58, 0, 0.31, 0.63, matSteel, 'chair_back_chrome_shell', 'metal', { rx: 0.08 });
+  addCyl(chair, 0.048, 0.048, 0.60, 14, 0, 0.21, 0.61, matLeather, 'chair_back_lumbar_roll', 'cloth', [0, 0, Math.PI / 2]);
+  addCyl(chair, 0.042, 0.042, 0.62, 14, 0, 0.24, 1.19, matLeather, 'chair_back_top_roll', 'cloth', [0, 0, Math.PI / 2]);
+  addCyl(chair, 0.020, 0.020, 0.63, 12, 0, 0.19, 1.22, matPiping, 'chair_back_top_piping', 'cloth', [0, 0, Math.PI / 2]);
+  for (const s of [-1, 1]) {
+    addCyl(chair, 0.050, 0.054, 0.60, 14, s * 0.30, 0.22, 0.62, matLeather, `chair_back_wing_${s > 0 ? 'r' : 'l'}`, 'cloth', [0.08, 0, 0]);
+    addCyl(chair, 0.018, 0.018, 0.61, 10, s * 0.31, 0.18, 0.62, matPiping, `chair_back_wing_piping_${s > 0 ? 'r' : 'l'}`, 'cloth', [0.08, 0, 0]);
+  }
+  // 4. Twin telescoping chrome headrest rods + brass lock collar + curved bolstered headrest
+  for (const hx of [-0.075, 0.075]) {
+    addCyl(chair, 0.016, 0.016, 0.20, 10, hx, 0.26, 1.20, matSteel, `chair_headrest_rod_${hx > 0 ? 'r' : 'l'}`, 'metal');
+    addCyl(chair, 0.024, 0.024, 0.03, 10, hx, 0.26, 1.23, matBrass, `chair_headrest_collar_${hx > 0 ? 'r' : 'l'}`, 'metal');
+  }
+  addBox(chair, 0.30, 0.11, 0.16, 0, 0.26, 1.35, matLeatherTuft, 'chair_headrest_pad', 'cloth');
+  addCyl(chair, 0.056, 0.056, 0.31, 14, 0, 0.25, 1.38, matLeather, 'chair_headrest_roll', 'cloth', [0, 0, Math.PI / 2]);
+  addCyl(chair, 0.016, 0.016, 0.32, 10, 0, 0.20, 1.44, matPiping, 'chair_headrest_piping', 'cloth', [0, 0, Math.PI / 2]);
+  // 5. Curved chrome loop armrests + side brackets + padded stitched leather arm toppers
+  for (const s of [-1, 1]) {
+    addCyl(chair, 0.022, 0.022, 0.30, 12, s * 0.35, -0.22, 0.50, matSteel, `chair_arm_front_tube_${s > 0 ? 'r' : 'l'}`, 'metal');
+    addCyl(chair, 0.022, 0.022, 0.32, 12, s * 0.35,  0.18, 0.50, matSteel, `chair_arm_rear_tube_${s > 0 ? 'r' : 'l'}`, 'metal');
+    addBox(chair, 0.042, 0.44, 0.032, s * 0.35, -0.02, 0.54, matSteel, `chair_arm_lower_rail_${s > 0 ? 'r' : 'l'}`, 'metal');
+    addBox(chair, 0.080, 0.48, 0.040, s * 0.35, -0.02, 0.78, matSteel, `chair_arm_chrome_top_${s > 0 ? 'r' : 'l'}`, 'metal');
+    addCyl(chair, 0.040, 0.040, 0.42, 12, s * 0.35, -0.02, 0.81, matLeather, `chair_arm_leather_pad_${s > 0 ? 'r' : 'l'}`, 'cloth', [Math.PI / 2, 0, 0]);
+    addCyl(chair, 0.014, 0.014, 0.43, 10, s * 0.35, -0.02, 0.81, matBrass, `chair_arm_brass_trim_${s > 0 ? 'r' : 'l'}`, 'metal', [Math.PI / 2, 0, 0]);
+  }
+  // 6. Articulated calf-rest pad + twin chrome support arms + ribbed footrest plate + rubber treads + front bumper
+  addBox(chair, 0.50, 0.06, 0.24, 0, -0.34, 0.28, matLeather, 'chair_calf_pad', 'cloth', { rx: -0.34 });
+  addBox(chair, 0.52, 0.03, 0.25, 0, -0.31, 0.28, matSteel, 'chair_calf_backing', 'metal', { rx: -0.34 });
+  for (const fx of [-0.20, 0.20]) {
+    addCyl(chair, 0.018, 0.018, 0.30, 10, fx, -0.36, 0.14, matSteel, `chair_foot_arm_${fx > 0 ? 'r' : 'l'}`, 'metal', [0.85, 0, 0]);
+  }
+  addBox(chair, 0.46, 0.24, 0.032, 0, -0.49, 0.13, matSteel, 'chair_footrest_plate', 'metal', { rx: -0.10 });
+  for (const ry of [-0.43, -0.49, -0.55]) {
+    addBox(chair, 0.38, 0.026, 0.016, 0, ry, 0.16, matRubber, `chair_foot_tread_${ry}`, 'metal', { rx: -0.10 });
+  }
+  addCyl(chair, 0.020, 0.020, 0.44, 12, 0, -0.61, 0.13, matBrass, 'chair_foot_front_bumper', 'metal', [0, 0, Math.PI / 2]);
 
-  // Overhead brass pendant lamp
-  addCyl(barber, 0.014, 0.014, 0.78, 8, -8.0, 2.95, 3.05, matBrass, 'barber_pendant_rod', 'metal', [0, 0, 0], { cast: false });
-  addCyl(barber, 0.08, 0.34, 0.22, 18, -8.0, 2.95, 2.88, matBrass, 'barber_pendant_shade', 'metal', [0, 0, 0], { cast: false });
+  // Overhead brass pendant lamp (re-centered over chair & foreground action)
+  addCyl(barber, 0.014, 0.014, 0.78, 8, -8.0, 3.55, 3.05, matBrass, 'barber_pendant_rod', 'metal', [0, 0, 0], { cast: false });
+  addCyl(barber, 0.08, 0.34, 0.22, 18, -8.0, 3.55, 2.88, matBrass, 'barber_pendant_shade', 'metal', [0, 0, 0], { cast: false });
   const barberBulb = new THREE.Mesh(new THREE.SphereGeometry(0.085, 14, 10), matBulb);
   barberBulb.name = 'barber_pendant_globe';
   barberBulb.userData.role = 'lamp';
-  barberBulb.position.copy(B2T([-8.0, 2.95, 2.84]));
+  barberBulb.position.copy(B2T([-8.0, 3.55, 2.84]));
   barber.add(barberBulb);
 
   // Back-wall barber counter + framed mirror + barbicide jar + tonic + dynamic calendar
   addBox(barber, 5.2, 0.62, 0.88, -8.0, 5.62, 0.03, matOak, 'barber_back_counter', 'wood');
   addBox(barber, 5.3, 0.68, 0.06, -8.0, 5.62, 0.91, matCream, 'barber_counter_marble', 'stone');
   addBox(barber, 2.20, 0.08, 1.48, -8.35, 5.91, 1.18, matWalnut, 'barber_mirror_frame', 'wood');
-  addBox(barber, 1.98, 0.04, 1.28, -8.35, 5.87, 1.28, toon(isNight ? '#96bef2' : '#9ed0f8'), 'barber_mirror_glass', 'glass', { cast: false });
+  addBox(barber, 1.98, 0.04, 1.28, -8.35, 5.87, 1.28, toon(isNight ? '#8ab2e6' : '#9ed0f8'), 'barber_mirror_glass', 'glass', { cast: false });
   addCyl(barber, 0.065, 0.065, 0.24, 12, -9.4, 5.55, 0.97, toon('#3aa8e6'), 'barber_jar_blue', 'glass');
   addCyl(barber, 0.055, 0.055, 0.20, 12, -9.15, 5.55, 0.97, toon('#eab842'), 'barber_tonic_amber', 'glass');
   addCyl(barber, 0.048, 0.048, 0.18, 12, -8.92, 5.55, 0.97, toon('#52bd9f'), 'barber_tonic_mint', 'glass');
@@ -330,22 +407,113 @@ export function build(THREE, scene, film, ctx) {
   barber.add(barberCal);
   let lastCalYear = initCalYear;
 
-  // Floor mound of 13 years of cut hair (lifted indigo-charcoal hair shading so night floor never crushes black)
+  // A1 FIX: Floor heap of 13 years of cut hair — Guy's neutral charcoal hair family (#2a222b lifted for night,
+  // ZERO purple tint!), textured with overlapping S-wave locks, dark ink dividers, and crisp lit-side sheen streaks
+  // matching cast/guy_hair.mjs, plus 18 sculpted curved floor locks radiating onto the checkered tiles.
   const hairMound = new THREE.Group();
   hairMound.name = 'barber_hair_mound';
   hairMound.visible = state === 'night_cut';
   barber.add(hairMound);
-  const matHairPile = toon(isNight ? '#4c405c' : '#3a2e3f');
-  const matHairHi   = toon(isNight ? '#66567a' : '#52445c');
-  const pileOffsets = [[-8.0, 2.95, 1.04, 0.22], [-7.25, 2.35, 0.62, 0.16], [-8.75, 2.35, 0.64, 0.17], [-8.2, 3.65, 0.62, 0.15], [-7.45, 3.55, 0.56, 0.14]];
-  pileOffsets.forEach(([px, py, rad, h], idx) => {
-    const m = new THREE.Mesh(new THREE.SphereGeometry(rad, 16, 10), idx % 2 === 0 ? matHairPile : matHairHi);
-    m.name = `floor_hair_mound_${idx}`;
+
+  const hairLocksTex = canvasTex(THREE, 512, 512, (c, W, H) => {
+    // Neutral charcoal-slate base (zero purple/violet chroma!)
+    c.fillStyle = isNight ? '#3c3a3e' : '#302e32';
+    c.fillRect(0, 0, W, H);
+    // Layered S-wave hair lock bands with dark ink borders and lit-side silver-charcoal sheen
+    for (let row = 0; row < 12; row++) {
+      const y0 = row * (H / 12);
+      const shade = row % 3 === 0 ? '#4a484d' : row % 3 === 1 ? '#363438' : '#58565b';
+      c.fillStyle = shade;
+      c.beginPath();
+      c.moveTo(0, y0);
+      for (let x = 0; x <= W; x += 32) {
+        c.lineTo(x, y0 + Math.sin(x * 0.032 + row * 1.1) * 14);
+      }
+      c.lineTo(W, y0 + 54);
+      c.lineTo(0, y0 + 54);
+      c.closePath();
+      c.fill();
+      // Dark ink lock divider
+      c.strokeStyle = '#1f1b1e';
+      c.lineWidth = 6.5;
+      c.beginPath();
+      for (let x = 0; x <= W; x += 16) {
+        const yy = y0 + Math.sin(x * 0.032 + row * 1.1) * 14;
+        if (x === 0) c.moveTo(x, yy); else c.lineTo(x, yy);
+      }
+      c.stroke();
+      // Lit-side sheen streak (same visual grammar as cast/guy_hair.mjs)
+      c.strokeStyle = isNight ? '#8b8f96' : '#73767d';
+      c.lineWidth = 4.2;
+      c.lineCap = 'round';
+      for (let k = 0; k < 3; k++) {
+        const sx = ((row * 97 + k * 170) % (W - 90)) + 20;
+        const sy = y0 + 18 + Math.sin(sx * 0.032 + row * 1.1) * 10;
+        c.beginPath();
+        c.moveTo(sx, sy);
+        c.quadraticCurveTo(sx + 28, sy - 8, sx + 58, sy + 2);
+        c.stroke();
+      }
+    }
+    // Fine ink hair strand cross-lines for crisp graphic texture
+    c.strokeStyle = '#241e22';
+    c.lineWidth = 3.2;
+    for (let s = 0; s < 36; s++) {
+      const sx = (s * 73) % W, sy = (s * 41) % H;
+      c.beginPath();
+      c.moveTo(sx, sy);
+      c.quadraticCurveTo(sx + 38, sy + (s % 2 ? 16 : -14), sx + 74, sy + 6);
+      c.stroke();
+    }
+  });
+  hairLocksTex.wrapS = hairLocksTex.wrapT = THREE.RepeatWrapping;
+  hairLocksTex.repeat.set(2, 2);
+
+  const matHairLocks = toon('#ffffff', { map: hairLocksTex });
+  const matHairDark  = toon(isNight ? '#333136' : '#2a282c');
+  const matHairSheen = toon(isNight ? '#757982' : '#64676e');
+
+  // Sculpted low wavy central hair mounds (textured with locks + ink + sheen, NO smooth purple blobs)
+  const moundSpecs = [
+    [-8.00, 3.60, 0.96, 0.16, 0.92, 0.0],
+    [-8.48, 3.12, 0.62, 0.13, 0.78, 0.45],
+    [-7.50, 3.15, 0.60, 0.12, 0.76, -0.35],
+    [-8.02, 2.72, 0.68, 0.12, 0.66, 0.15],
+    [-8.62, 3.92, 0.58, 0.11, 0.72, 0.80],
+    [-7.36, 3.94, 0.56, 0.11, 0.70, -0.70],
+  ];
+  moundSpecs.forEach(([px, py, rad, h, sz, rotY], idx) => {
+    const g = new THREE.SphereGeometry(rad, 20, 12, 0, Math.PI * 2, 0, Math.PI * 0.52);
+    const m = new THREE.Mesh(g, matHairLocks);
+    m.name = `floor_hair_heap_${idx}`;
     m.userData.role = 'cloth';
-    m.scale.set(1.0, h / rad, 0.90);
-    m.position.copy(B2T([px, py, 0.06]));
+    m.scale.set(1.0, h / rad, sz);
+    m.rotation.y = rotY;
+    m.position.copy(B2T([px, py, 0.032]));
+    m.castShadow = false;
+    m.receiveShadow = true;
     hairMound.add(m);
   });
+
+  // 18 sculpted tapered floor hair locks & curled wisps radiating out across the checkered floor
+  for (let i = 0; i < 18; i++) {
+    const ang = (i / 18) * Math.PI * 2 + (i % 3) * 0.14;
+    const dist = 0.72 + (i % 4) * 0.18;
+    const lx = -8.00 + Math.cos(ang) * dist * 1.08;
+    const ly = 3.38 + Math.sin(ang) * dist * 0.92;
+    const len = 0.34 + (i % 3) * 0.12;
+    const rBase = 0.068 + (i % 2) * 0.022;
+    const lockM = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.014, rBase, len, 10),
+      i % 4 === 0 ? matHairSheen : i % 2 === 0 ? matHairLocks : matHairDark
+    );
+    lockM.name = `floor_hair_lock_${i}`;
+    lockM.userData.role = 'cloth';
+    lockM.position.copy(B2T([lx, ly, 0.055 + (i % 3) * 0.018]));
+    lockM.rotation.set(Math.PI / 2 - 0.14, 0, -ang + Math.PI / 2 + (i % 2 ? 0.25 : -0.25));
+    lockM.scale.set(1.25, 1.0, 0.45);
+    hairMound.add(lockM);
+  }
 
   // ===================================================================================
   // 3. GUY'S BEDROOM (x = -4.0 .. +3.6, y = 0.0 .. +6.2, interior floor z = +0.03)
@@ -378,17 +546,17 @@ export function build(THREE, scene, film, ctx) {
   // A4 Window curtains & cream sill trim on front bay window
   addBox(bedroom, 0.42, 0.12, 2.10, -2.18, 0.24, 0.65, matCream, 'bedroom_curtain_left', 'cloth', { cast: false });
   addBox(bedroom, 0.42, 0.12, 2.10,  1.98, 0.24, 0.65, matCream, 'bedroom_curtain_right', 'cloth', { cast: false });
-  addBox(bedroom, 7.4, 5.9, 0.06, -0.2, 3.1, 3.79, matCeilingIn, 'bedroom_ceiling_liner', 'plaster', { cast: false, recv: false });
+  addBox(bedroom, 7.4, 5.9, 0.06, -0.2, 3.1, 3.79, matBedCeil, 'bedroom_ceiling_liner', 'plaster', { cast: false, recv: false });
   addBox(bedroom, 7.8, 6.4, 0.30, -0.2, 3.1, 3.85, matRoof, 'bedroom_ceiling_roof', 'roof', { cast: false, recv: false });
 
-  // Interior bedroom light (A3 + Stage 4 Fix)
+  // Interior bedroom light (A4: Rick night = deep blue moonlight + small white-hot bulb + ONE warm bedside lamp pool)
   if (!isNight) {
     const bdFill = new THREE.PointLight(isGolden ? '#ffd89e' : '#fff5e0', 2.8, 14.0, 1.1);
     bdFill.position.copy(B2T([0.1, 2.0, 2.75]));
     bedroom.add(bdFill);
   } else {
-    const bdMoon = new THREE.PointLight('#8cb8f8', 3.4, 15.0, 1.0);
-    bdMoon.position.copy(B2T([0.1, 1.4, 2.55]));
+    const bdMoon = new THREE.PointLight('#6a96e0', 1.35, 15.0, 1.1);
+    bdMoon.position.copy(B2T([0.6, 1.2, 2.65]));
     bedroom.add(bdMoon);
   }
 
@@ -398,12 +566,20 @@ export function build(THREE, scene, film, ctx) {
   addBox(bedroom, 1.32, 2.04, 0.24, -2.05, 4.55, 0.39, matCream, 'bed_mattress', 'cloth');
   addBox(bedroom, 1.36, 1.45, 0.26, -2.05, 4.22, 0.40, matIndigo, 'bed_quilt_indigo', 'cloth');
   addBox(bedroom, 0.92, 0.48, 0.16, -2.05, 5.18, 0.63, matPillow, 'bed_white_pillow', 'cloth');
-  // Nightstand + brass bedside lamp + alarm clock at [-3.15, 5.25]
-  addBox(bedroom, 0.56, 0.48, 0.56, -3.15, 5.25, 0.03, matOak, 'bedroom_nightstand', 'wood');
-  addBox(bedroom, 0.44, 0.04, 0.16, -3.15, 4.99, 0.36, matWalnut, 'nightstand_drawer_top', 'wood');
-  addCyl(bedroom, 0.09, 0.13, 0.22, 14, -3.15, 5.25, 0.59, matBrass, 'bedroom_lamp_base', 'metal');
-  addCyl(bedroom, 0.12, 0.22, 0.24, 16, -3.15, 5.25, 0.81, matBulb, 'bedroom_lamp_globe', 'lamp');
-  addBox(bedroom, 0.16, 0.10, 0.12, -2.92, 5.10, 0.59, toon('#32486c'), 'nightstand_alarm_clock', 'metal');
+  // Nightstand + brass bedside lamp (small white-hot bulb + warm glowing shade) + alarm clock
+  addBox(bedroom, 0.56, 0.48, 0.56, -2.95, 5.25, 0.03, matOak, 'bedroom_nightstand', 'wood');
+  addBox(bedroom, 0.44, 0.04, 0.16, -2.95, 4.99, 0.36, matWalnut, 'nightstand_drawer_top', 'wood');
+  addCyl(bedroom, 0.09, 0.13, 0.22, 14, -2.95, 5.25, 0.59, matBrass, 'bedroom_lamp_base', 'metal');
+  const lampShadeMat = isNight
+    ? new THREE.MeshBasicMaterial({ color: '#ffebb0', toneMapped: false })
+    : matCream;
+  addCyl(bedroom, 0.12, 0.22, 0.24, 16, -2.95, 5.25, 0.81, lampShadeMat, 'bedroom_lamp_shade', 'lamp', [0, 0, 0], { cast: false });
+  const bedLampBulb = new THREE.Mesh(new THREE.SphereGeometry(0.055, 14, 10), matBulbHot);
+  bedLampBulb.name = 'bedroom_lamp_globe';
+  bedLampBulb.userData.role = 'lamp';
+  bedLampBulb.position.copy(B2T([-2.95, 5.25, 0.86]));
+  bedroom.add(bedLampBulb);
+  addBox(bedroom, 0.16, 0.10, 0.12, -2.72, 5.10, 0.59, toon('#32486c'), 'nightstand_alarm_clock', 'metal');
 
   // A4 Framed Bedroom Posters & Wall Game Shelf with Colorful Game Cases (NO RED!)
   const sunsetPoster = canvasPlane(THREE, 0.92, 1.14, 'POSTER', (c, W, H) => {
@@ -502,11 +678,70 @@ export function build(THREE, scene, film, ctx) {
     paidLbl.position.copy(B2T([-0.32, 4.75, 0.16]));
     bedroom.add(paidLbl);
 
-    const bedLight = new THREE.PointLight('#ffda8c', 5.0, 12.5, 1.1);
-    bedLight.position.copy(B2T([-2.70, 4.85, 1.35]));
+    // A4 ONE WARM BEDSIDE LAMP POOL (Rick night finish): visible brass standing lamp in the alcove between bed & door
+    // (x = -1.16, y = 5.50 — inside f_02065 & S6 framing, 0.95 m behind Guy) with white-hot bulb, glowing warm shade,
+    // soft additive golden wall wash + floor pool + light cone, and warm PointLights driving mean brightness >= 0.31
+    // against deep twilight-blue walls (never flat daytime blue).
+    addCyl(bedroom, 0.14, 0.17, 0.04, 18, -1.16, 5.50, 0.03, matBrass, 'bedroom_floor_lamp_base', 'metal');
+    addCyl(bedroom, 0.020, 0.024, 1.48, 12, -1.16, 5.50, 0.07, matBrass, 'bedroom_floor_lamp_stem', 'metal');
+    const flShadeMat = new THREE.MeshBasicMaterial({ color: '#ffebb0', toneMapped: false });
+    addCyl(bedroom, 0.14, 0.24, 0.28, 18, -1.16, 5.50, 1.50, flShadeMat, 'bedroom_floor_lamp_shade', 'lamp', [0, 0, 0], { cast: false });
+    const flBulb = new THREE.Mesh(new THREE.SphereGeometry(0.062, 14, 10), matBulbHot);
+    flBulb.name = 'bedroom_floor_lamp_globe';
+    flBulb.userData.role = 'lamp';
+    flBulb.position.copy(B2T([-1.16, 5.50, 1.55]));
+    bedroom.add(flBulb);
+
+    const warmPoolTex = canvasTex(THREE, 256, 256, (c, W, H) => {
+      const rg = c.createRadialGradient(W / 2, H / 2, 8, W / 2, H / 2, W * 0.49);
+      rg.addColorStop(0.0, 'rgba(255, 224, 138, 0.88)');
+      rg.addColorStop(0.45, 'rgba(255, 190, 88, 0.44)');
+      rg.addColorStop(1.0, 'rgba(255, 170, 64, 0.0)');
+      c.fillStyle = rg; c.fillRect(0, 0, W, H);
+    });
+    const warmWallWash = new THREE.Mesh(
+      new THREE.PlaneGeometry(3.4, 2.8),
+      new THREE.MeshBasicMaterial({ map: warmPoolTex, transparent: true, opacity: 0.50, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false })
+    );
+    warmWallWash.name = 'bedroom_lamp_wall_glow';
+    warmWallWash.userData.role = 'lamp';
+    warmWallWash.position.copy(B2T([-1.08, 5.91, 1.52]));
+    bedroom.add(warmWallWash);
+
+    const warmFloorPool = new THREE.Mesh(
+      new THREE.PlaneGeometry(3.2, 2.8),
+      new THREE.MeshBasicMaterial({ map: warmPoolTex, transparent: true, opacity: 0.44, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false })
+    );
+    warmFloorPool.name = 'bedroom_lamp_floor_glow';
+    warmFloorPool.userData.role = 'lamp';
+    warmFloorPool.rotation.x = -Math.PI / 2;
+    warmFloorPool.position.copy(B2T([-0.95, 4.45, 0.072]));
+    bedroom.add(warmFloorPool);
+
+    const coneTex = canvasTex(THREE, 128, 256, (c, W, H) => {
+      const gr = c.createLinearGradient(0, 0, 0, H);
+      gr.addColorStop(0.0, 'rgba(255, 232, 152, 0.68)');
+      gr.addColorStop(0.6, 'rgba(255, 196, 92, 0.25)');
+      gr.addColorStop(1.0, 'rgba(255, 175, 64, 0.0)');
+      c.fillStyle = gr; c.fillRect(0, 0, W, H);
+    });
+    const lampCone = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.20, 1.35, 1.35, 24, 1, true),
+      new THREE.MeshBasicMaterial({ map: coneTex, transparent: true, opacity: 0.36, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, toneMapped: false })
+    );
+    lampCone.name = 'bedroom_lamp_light_cone';
+    lampCone.userData.role = 'lamp';
+    lampCone.position.copy(B2T([-1.16, 5.50, 0.88]));
+    bedroom.add(lampCone);
+
+    const bedLight = new THREE.PointLight('#ffc45c', 7.4, 12.5, 1.0);
+    bedLight.position.copy(B2T([-1.16, 4.85, 1.56]));
     bedroom.add(bedLight);
-    const tvBounce = new THREE.PointLight('#b4dcff', 4.2, 11.5, 1.0);
-    tvBounce.position.copy(B2T([0.85, 4.35, 1.30]));
+    const bedFloorWarm = new THREE.PointLight('#ffd478', 4.2, 9.5, 1.0);
+    bedFloorWarm.position.copy(B2T([-0.85, 4.10, 1.10]));
+    bedroom.add(bedFloorWarm);
+    const tvBounce = new THREE.PointLight('#98ceff', 3.2, 10.5, 1.0);
+    tvBounce.position.copy(B2T([0.92, 4.45, 1.25]));
     bedroom.add(tvBounce);
   }
 
@@ -661,6 +896,14 @@ export function build(THREE, scene, film, ctx) {
     const sideMoon = new THREE.PointLight('#9bc4ff', 3.6, 16.0, 1.0);
     sideMoon.position.copy(B2T([10.4, -3.8, 2.5]));
     gameStore.add(sideMoon);
+  } else if (isGolden) {
+    // A6: warm interior & sidewalk bounce lifts darkest 1% behind storefront window & under hair (f_00645 p1 >= 0.08)
+    const gsWarmIn = new THREE.PointLight('#ffd48c', 3.6, 12.0, 1.0);
+    gsWarmIn.position.copy(B2T([9.8, 1.8, 2.2]));
+    gameStore.add(gsWarmIn);
+    const gsSideWarm = new THREE.PointLight('#ffd196', 3.0, 15.0, 1.0);
+    gsSideWarm.position.copy(B2T([9.8, -3.3, 1.9]));
+    gameStore.add(gsSideWarm);
   }
 
   // ===================================================================================
@@ -720,7 +963,7 @@ export function build(THREE, scene, film, ctx) {
   bus.add(busHl);
 
   const anchors = {
-    chair:         [-8.0, 2.95, 0.65],
+    chair:         [-8.0, 3.85, 0.65],
     barber_door:   [-5.2, 0.0, 1.05],
     barber_pole:   [-6.1, -0.55, 1.50],
     desk:          [2.45, 3.40, 0.78],
@@ -731,7 +974,7 @@ export function build(THREE, scene, film, ctx) {
     counter:       [5.0, 3.35, 0.93],
     game_window:   [9.55, 0.25, 2.04],
     midnight_clock:[13.0, -0.09, 2.48],
-    hair_mound:    [-8.0, 2.95, 0.25],
+    hair_mound:    [-8.0, 3.38, 0.22],
     wipe_lamp_1:   [-2.2, -3.2, 1.5],
     wipe_pier_1:   [-3.2, 0.13, 1.5],
     wipe_mullion:  [8.2, -0.45, 1.5],

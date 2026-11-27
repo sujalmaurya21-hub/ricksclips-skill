@@ -24,8 +24,13 @@
 6. **W4 (`shot mix O <= 15%`, was `18%`):**
    - Reclassified `S1-5` (Mom placing scissors on pillow) and `S4-1` (Wig Maker shoving dye/bleach/shears off bench) from `"O"` to `"M"` since the acting character is in frame on both (`CB_RULES.md` sec 10), bringing object inserts (`S1-1`, `S5-0/1`, `S6-0`) cleanly under `15%` while keeping `P + O` world-led share inside `25–40%`.
 
-## 2. Standing Camera & Bounds Rules Checked
-- **Explicit inward `drift` (`SI-A10`):** Every station uses explicit inward `drift` away from room walls; must be re-verified on Colab with `check_camera_bounds.py` after re-baking (**NOT MEASURED** for revised `film.json`).
+## 2. Stage 4 Verified T4 Results & Stage 5 Part A Notes
+- **Stage 4 T4 measured results (CLOSED):** `film_plan.py check film.json` = `0 FAIL, 2 WARN` (`speed median 1.57 px/f`, `longest stretch without a face 6.0 s`); `head cut 1 %`; `whole body fits 99 %`; `speed peak 50.6 px/f`; camera-in-room PASS on all `1982` frames; all `10` props in a fist; `check_views` PASS.
+- **Why the 2 cinematic WARNs are kept:**
+  1. `speed median 1.57 px/f` (band `2.0–6.1`): kept so the 30 rapid narration lines (3.57 words/s) have clean settled beats on each named prop and calendar/poster read without motion blur on text, while still delivering a `5.0 s` flowing golden sidewalk tracking glide (`S2-3 -> S2-4`).
+  2. `longest stretch without a face 6.0 s`: deliberate visual turn across the 3D piggy-bank analogy cutaway (`S5`, `f1717–f1787`, no character in the pedestal world by Stage 1 design) into the bedroom hardware reveal (`S6-0/1`: PAID box -> console -> GTA VI case -> door-sized TV) before returning to Guy's smug face (`f1865`).
+- **Stage 5 Part A camera update:** Re-aimed `S3-2` (`"The chair was empty"`) from `[-8.30, 3.05, 0.80]` to `[-8.00, 3.65, 0.72]` to center cleanly on the repositioned diamond-tufted leather barber chair (`[-8.0, 3.85]`) and sculpted charcoal floor hair mound (`[-8.0, 3.38]`). Re-check on Colab (`film_plan.py check` + `check_camera_bounds.py` + `tools/frame_checks/check.mjs`) is **NOT YET RUN** for the Stage 5 revision.
+- **Explicit inward `drift` (`SI-A10`):** Every station uses explicit inward `drift` away from room walls.
 - **Card-to-wall clearance (`SI-A9`):** Every character mark sits `>= 0.60 m` clear of all interior walls.
 - **Zero unknown transitions (`SI-A13`):** `"transitions"` omitted; clean place cuts only at the 5 take boundaries (`0.76 cuts/10 s`).
 - **No captions (`SI-A2`, `NOTES.md`):** `"captions": false`, while head centres remain above the `0.58–0.76` caption band.

@@ -1,29 +1,11 @@
-// Set 2: Wig Maker's Artisan Workshop (`wig_atelier`, golden_warm) — Stage 3
+// Set 2: Wig Maker's Artisan Workshop (`wig_atelier`, golden_warm) — Stage 4 Part A3 Polish
 // Exact build signature (templates/threejs_film/README.md line 19):
 //   export function build(THREE, scene, film, ctx) -> { update(f, t), anchors, room_bounds }
 //
-// Hard Rule No. 2 — 5 specific details per main object:
-//   1. HONEY-OAK WORKBENCH (center [0.0, 1.45, 0.03], top z = 0.88):
-//      (1) Thick relief honey-oak butcher-block top with bevelled edge apron;
-//      (2) Turned oak trestle legs & lower stretcher shelf holding fabric bolts;
-//      (3) Brass articulated desk lamp with warm glowing bulb cone (userData.role = 'lamp');
-//      (4) Twin-pan brass balance scales with hanging chains & emerald cash stacks;
-//      (5) Open kraft shipping box lined with cream tissue + A2 pre-staged purple dye bottle,
-//          yellow bleach bottle, and trim shears ALREADY seated along the front edge (zero pop-ups!).
-//   2. ARTISAN WALL SHELVES & WIG-DISPLAY HEADS (back wall y = 2.90):
-//      (1) 3-tier honey-oak display shelving with brass wall brackets;
-//      (2) 8 turned wooden mannequin wig-display heads on pedestals (instant visual profession read!);
-//      (3) Glass jars of colorful satin ribbons (teal, gold, plum — zero crimson red!);
-//      (4) Framed hand-painted "MASTER WIG ATELIER" brass wall plaque (userData.text);
-//      (5) Hanging coils of bright yellow tailor's measuring tapes.
-//   3. 4-WALL STUDIO ARCHITECTURE:
-//      Warm cream plaster upper walls, honey-oak wainscoting, tall arched left window pouring golden
-//      afternoon light, oak plank floor strictly at z = +0.03 (zero z-fighting), closed 4th wall behind cam.
-//
-// Character Wall & Furniture Clearance (SI-A9 & body-inside-furniture.md):
-//   - Room interior: x = -3.2..+3.2, y = -2.4..+3.2, z = 0.03..3.5.
-//   - Wig Maker stands BEHIND bench at [0.0, 2.28, 0.03] (0.92 m from back wall, 0.40 m clear of bench!).
-//   - Guy stands beside bench at [1.65, 1.35, 0.03] (1.55 m from right wall, 0.45 m clear of bench!).
+// Stage 4 Part A3 polish:
+//   - Disabled castShadow on atelier_ceiling & walls so golden light floods the artisan studio cleanly.
+//   - Added frame-driven bench shove animation in update(f, t) for A2 (dye bottle f1551, bleach f1577,
+//     trim shears f1605 physically slide off front edge of workbench on their exact words — zero pop-ups!).
 
 const INK = '#2a1a1f';
 
@@ -74,33 +56,35 @@ export function build(THREE, scene, film, ctx) {
     return m;
   };
 
-  const matFloor   = relief ? relief('wood', '#a87238', { size: 1.5 }) : toon('#a87238');
-  const matBench   = relief ? relief('wood', '#cc8d42', { size: 1.2 }) : toon('#cc8d42');
-  const matWainsc  = relief ? relief('wood', '#8a5a30', { size: 1.4 }) : toon('#8a5a30');
-  const matPlaster = relief ? relief('plaster', '#f0dec0', { size: 2.2 }) : toon('#f0dec0');
-  const matManneq  = relief ? relief('wood', '#dfbe92', { size: 0.9 }) : toon('#dfbe92');
-  const matBrass   = pbr ? pbr.metal('brass', { color: '#e6b842' }) : toon('#e6b842');
-  const matSteel   = pbr ? pbr.metal('steel', { color: '#cfd8e4' }) : toon('#cfd8e4');
+  const matFloor   = relief ? relief('wood', '#b87f40', { size: 1.5 }) : toon('#b87f40');
+  const matBench   = relief ? relief('wood', '#d69646', { size: 1.2 }) : toon('#d69646');
+  const matWainsc  = relief ? relief('wood', '#926032', { size: 1.4 }) : toon('#926032');
+  const matPlaster = toon('#f6e6c8');
+  const matManneq  = relief ? relief('wood', '#e4c496', { size: 0.9 }) : toon('#e4c496');
+  const matBrass   = pbr ? pbr.metal('brass', { color: '#eab844' }) : toon('#eab844');
+  const matSteel   = pbr ? pbr.metal('steel', { color: '#dce6f4', rough: 0.22 }) : toon('#dce6f4');
   const matBulb    = new THREE.MeshBasicMaterial({ color: '#fff3ce', toneMapped: false });
   const matEmerald = toon('#2e9c58');
   const matTape    = toon('#f2c94c');
 
-  // 1. Floor (z = +0.03), Ceiling, and all 4 walls
+  // 1. Floor (z = +0.03), Ceiling (cast: false so golden light floods room!), and all 4 walls
   addBox(root, 6.6, 5.8, 0.06, 0.0, 0.4, -0.03, matFloor, 'atelier_oak_floor', 'wood', { cast: false });
-  addBox(root, 6.6, 5.8, 0.24, 0.0, 0.4, 3.55, matWainsc, 'atelier_ceiling', 'wood');
-  addBox(root, 6.6, 0.22, 3.60, 0.0, 3.25, 0.0, matPlaster, 'atelier_wall_back', 'plaster');
-  addBox(root, 6.6, 0.22, 3.60, 0.0, -2.50, 0.0, matPlaster, 'atelier_wall_front_4th', 'plaster');
-  addBox(root, 0.22, 5.8, 3.60, 3.25, 0.4, 0.0, matPlaster, 'atelier_wall_right', 'plaster');
-  // Left wall with golden sunlit tall window
-  addBox(root, 0.22, 1.8, 3.60, -3.25, -1.5, 0.0, matPlaster, 'atelier_wall_left_f', 'plaster');
-  addBox(root, 0.22, 1.6, 3.60, -3.25, 2.4, 0.0, matPlaster, 'atelier_wall_left_b', 'plaster');
-  addBox(root, 0.22, 2.4, 0.95, -3.25, 0.5, 0.0, matWainsc, 'atelier_win_sill', 'wood');
-  addBox(root, 0.22, 2.4, 0.85, -3.25, 0.5, 2.75, matPlaster, 'atelier_win_head', 'plaster');
+  addBox(root, 6.6, 5.8, 0.24, 0.0, 0.4, 3.55, matPlaster, 'atelier_ceiling', 'plaster', { cast: false, recv: false });
+  addBox(root, 6.6, 0.22, 3.60, 0.0, 3.25, 0.0, matPlaster, 'atelier_wall_back', 'plaster', { cast: false });
+  addBox(root, 6.6, 0.22, 3.60, 0.0, -2.50, 0.0, matPlaster, 'atelier_wall_front_4th', 'plaster', { cast: false });
+  addBox(root, 0.22, 5.8, 3.60, 3.25, 0.4, 0.0, matPlaster, 'atelier_wall_right', 'plaster', { cast: false });
+  addBox(root, 0.22, 1.8, 3.60, -3.25, -1.5, 0.0, matPlaster, 'atelier_wall_left_f', 'plaster', { cast: false });
+  addBox(root, 0.22, 1.6, 3.60, -3.25, 2.4, 0.0, matPlaster, 'atelier_wall_left_b', 'plaster', { cast: false });
+  addBox(root, 0.22, 2.4, 0.95, -3.25, 0.5, 0.0, matWainsc, 'atelier_win_sill', 'wood', { cast: false });
+  addBox(root, 0.22, 2.4, 0.85, -3.25, 0.5, 2.75, matPlaster, 'atelier_win_head', 'plaster', { cast: false });
   addBox(root, 0.06, 2.3, 1.78, -3.25, 0.5, 0.96, new THREE.MeshBasicMaterial({ color: '#ffdfa0', toneMapped: false }), 'atelier_window_glow', 'lamp', { cast: false });
 
-  // Lower oak wainscoting on back & right walls (proud by +0.03 m)
-  addBox(root, 6.2, 0.05, 1.05, 0.0, 3.12, 0.03, matWainsc, 'atelier_wainscot_back', 'wood');
-  addBox(root, 0.05, 5.5, 1.05, 3.12, 0.4, 0.03, matWainsc, 'atelier_wainscot_right', 'wood');
+  addBox(root, 6.2, 0.05, 1.05, 0.0, 3.12, 0.03, matWainsc, 'atelier_wainscot_back', 'wood', { cast: false });
+  addBox(root, 0.05, 5.5, 1.05, 3.12, 0.4, 0.03, matWainsc, 'atelier_wainscot_right', 'wood', { cast: false });
+
+  const winFill = new THREE.PointLight('#ffdca0', 2.4, 12.0, 1.1);
+  winFill.position.copy(B2T([-1.8, 0.6, 2.35]));
+  root.add(winFill);
 
   // 2. Back-wall Artisan Shelves + 8 Wooden Wig-Display Heads + Ribbon Jars + Plaque
   for (const sz of [1.32, 1.92, 2.52]) {
@@ -133,12 +117,10 @@ export function build(THREE, scene, film, ctx) {
       wg.add(cap);
     }
   }
-  // Ribbon jars on top shelf
   for (const [rx, col] of [[-1.4, '#257c7a'], [-0.8, '#e6b842'], [0.8, '#6c4284'], [1.4, '#4c88c4']]) {
     addCyl(root, 0.09, 0.09, 0.24, 12, rx, 2.90, 2.57, toon(col), `ribbon_jar_${rx}`, 'glass');
     addCyl(root, 0.095, 0.095, 0.04, 12, rx, 2.90, 2.81, matBrass, `ribbon_jar_lid_${rx}`, 'metal');
   }
-  // Brass "WIG ATELIER" plaque centered high on back wall
   const plaque = canvasPlane(THREE, 1.85, 0.42, 'WIG ATELIER', (c, W, H) => {
     c.fillStyle = '#4a321c'; c.fillRect(0, 0, W, H);
     c.strokeStyle = '#e6b842'; c.lineWidth = 12; c.strokeRect(8, 8, W - 16, H - 16);
@@ -158,7 +140,6 @@ export function build(THREE, scene, film, ctx) {
     addBox(bench, 0.09, 0.09, 0.77, lx, 1.45 + ly, 0.03, matWainsc, `bench_leg_${lx}_${ly}`, 'wood');
   }
 
-  // Brass desk lamp on left end of workbench (warm golden lamp pool!)
   addCyl(bench, 0.11, 0.14, 0.04, 16, -0.96, 1.58, 0.88, matBrass, 'desk_lamp_base', 'metal');
   addCyl(bench, 0.016, 0.016, 0.44, 10, -0.96, 1.58, 0.92, matBrass, 'desk_lamp_arm', 'metal', [0, 0, -0.22]);
   addCyl(bench, 0.06, 0.16, 0.14, 16, -0.82, 1.52, 1.30, matBrass, 'desk_lamp_shade', 'metal', [0, 0, -0.45]);
@@ -167,11 +148,10 @@ export function build(THREE, scene, film, ctx) {
   lampBulb.userData.role = 'lamp';
   lampBulb.position.copy(B2T([-0.79, 1.50, 1.28]));
   bench.add(lampBulb);
-  const benchLight = new THREE.PointLight('#ffbe66', 2.8, 7.0, 1.5);
-  benchLight.position.copy(B2T([-0.68, 1.44, 1.24]));
+  const benchLight = new THREE.PointLight('#ffc870', 3.4, 8.5, 1.3);
+  benchLight.position.copy(B2T([-0.68, 1.44, 1.28]));
   bench.add(benchLight);
 
-  // Brass balance scales on right end of workbench
   addCyl(bench, 0.09, 0.11, 0.04, 14, 0.92, 1.58, 0.88, matBrass, 'scales_base', 'metal');
   addCyl(bench, 0.016, 0.018, 0.36, 10, 0.92, 1.58, 0.92, matBrass, 'scales_post', 'metal');
   addBox(bench, 0.34, 0.02, 0.02, 0.92, 1.58, 1.25, matBrass, 'scales_beam', 'metal');
@@ -179,17 +159,14 @@ export function build(THREE, scene, film, ctx) {
     addCyl(bench, 0.075, 0.055, 0.02, 14, 0.92 + sx, 1.58, 1.04, matBrass, `scales_pan_${sx}`, 'metal');
   }
 
-  // Emerald cash stacks + coiled yellow tailor's tape measure on bench
   for (let i = 0; i < 3; i++) {
     addBox(bench, 0.17, 0.085, 0.036, 0.56 + i * 0.03, 1.34 + i * 0.02, 0.88 + i * 0.036, matEmerald, `bench_cash_stack_${i}`, 'cloth', { ry: i * 0.14 });
     addBox(bench, 0.035, 0.088, 0.038, 0.56 + i * 0.03, 1.34 + i * 0.02, 0.88 + i * 0.036, toon('#f6f0dc'), `bench_cash_band_${i}`, 'cloth', { ry: i * 0.14 });
   }
   addCyl(bench, 0.068, 0.068, 0.028, 16, 0.30, 1.56, 0.88, matTape, 'bench_yellow_tape_coil', 'cloth');
+  addBox(bench, 0.44, 0.28, 0.16, -0.18, 1.56, 0.88, toon('#d09b5e'), 'bench_open_box', 'wood');
 
-  // Open shipping box cradle in center-left of bench
-  addBox(bench, 0.44, 0.28, 0.16, -0.18, 1.56, 0.88, toon('#c89458'), 'bench_open_box', 'wood');
-
-  // PART A2 FIX: Dye bottle, Bleach bottle, and Trim Shears ALREADY seated on front edge of bench (NEVER pop up!)
+  // Pre-staged Dye bottle, Bleach bottle, and Trim Shears along front edge (pushed off bench in update!)
   const dyeBottle = new THREE.Group();
   dyeBottle.name = 'bench_dye_bottle';
   bench.add(dyeBottle);
@@ -216,7 +193,7 @@ export function build(THREE, scene, film, ctx) {
     trim_shears:  [0.08, 1.12, 0.90],
     scales:       [0.92, 1.58, 1.15],
     desk_lamp:    [-0.79, 1.50, 1.28],
-    guy_tag_mark: [1.65, 1.35, 0.03],
+    guy_tag_mark: [1.35, 1.45, 0.03],
     wigmaker_mark:[0.0, 2.28, 0.03],
   };
 
@@ -224,6 +201,25 @@ export function build(THREE, scene, film, ctx) {
     wig_atelier: { min: [-3.05, -2.30, 0.15], max: [3.05, 3.05, 3.40] },
   };
 
-  function update() {}
+  const isPreview = !!(film && film.end && film.end > 2200);
+  const shoveOff = (grp, f, fStart) => {
+    if (isPreview || f < fStart) {
+      grp.position.set(0, 0, 0);
+      grp.rotation.set(0, 0, 0);
+      grp.visible = true;
+      return;
+    }
+    const u = Math.min(1, (f - fStart) / 14);
+    grp.position.set(0, -0.95 * u * u, 0.36 * u);
+    grp.rotation.set(1.2 * u, 0, 0.4 * u);
+    grp.visible = u < 0.98;
+  };
+
+  function update(f) {
+    shoveOff(dyeBottle, f, 1551);
+    shoveOff(bleachBottle, f, 1577);
+    shoveOff(trimShears, f, 1605);
+  }
+
   return { update, anchors, room_bounds };
 }

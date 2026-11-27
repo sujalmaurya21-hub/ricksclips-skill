@@ -1,0 +1,20 @@
+# CAMERA NOTE: He Waited 13 Years For A Haircut (Stage 4)
+
+- **Episode:** `episodes/waited-13-years-haircut/film.json` (`1982` frames, `66.07 s` @ `30 fps`, `1080x1920` 9:16 portrait).
+- **Primary lens:** `24 mm` across all 25 stations (`fov_v = 73.74 deg`, horizontal FOV = `45.7 deg` — `SI-A8`).
+- **Camera idea:** One connected neighborhood block (`street.js`: barbershop + bedroom + shared shop counter bay + corner game store) with **5 place cuts (`0.76` cuts / 10 s)** and **one `3.45 s` flowing golden sidewalk tracking glide** (`S2-3 -> S2-4`, `f1045–f1149`) that carries Guy across the `shoulders -> waist (Y6 f1095) -> knees (Y7 f1116)` hair-growth escalations into the kids touching his hair for luck (`f1154`).
+
+## 1. Approved Stretch Structure & Any Cinematic Notes
+
+1. **S1 (`barbershop_home_day`, `f0–f774`, `25.80 s`, `day_warm`):** Director-approved single continuous daylight stretch (Stage 1 & Stage 2 approval; exceeds the 25 s rule of thumb by `0.80 s` only so `"See you soon, Rapunzel."` finishes cleanly at `25.44 s` before the `day -> golden` turn). Every interior-to-exterior passage uses explicit `via` waypoints through the open barbershop door (`x = -5.20`) and open bedroom bay window (`x = 0.80..1.20`) so `SI-A10` passes with 0 wall intersections.
+2. **S2 (`street_delays_golden`, `f775–f1182`, `13.60 s`, `golden_warm`):** Contains the film's required `3–7 s` flowing move (`travel: 3.45 s` on `S2-4`, `"touch"`). All cameras face roughly `+Y` (toward the storefronts/sidewalk), keeping every view swing well under `90 deg` (`SI-A8`, 0 reversals `> 120 deg`).
+3. **S3 (`midnight_cut_night`, `f1183–f1471`, `9.63 s`, `night_blue`):** Restored approved single continuous midnight take from the Game Store `12:00` clock (`f1183`) straight down the sidewalk and through the open barbershop doorway (`via: [-5.20, -1.80]` -> `[-5.20, 0.45]`) to land at rest on `"Snip."` (`f1282`), then pulls back behind `Y9` (`f1291`) onto the empty chair + hair-covered floor (`f1303–f1343`) and lifts to the Barber-broom / Guy-box two-shot (`f1415–f1458`).
+4. **S4 (`wig_atelier`, `f1472–f1716`, `8.17 s`, `golden_warm`):** True Cutaway #1 at the `"You see"` turn (`49.30 s` = `74.6%`). Compact interior (`room_bounds` `x in [-3.05, 3.05], y in [-2.30, 3.05]`); all 3 stations use small inward `drift` vectors so `SI-A10` stays cleanly inside the walls on every rest frame.
+5. **S5 (`piggy_bank_vault`, `f1717–f1786`, `2.33 s`, `day_warm`):** True Cutaway #2 3D pedestal studio analogy world (`SKILL.md` Cinematic Rule 1). Single continuous `2.33 s` push-in (`creep: 0.0055`, `drift: [-0.20, 0.04, 0.0]`) onto the glossy pink piggy bank, `FULL` gauge, and overhead brass coin chute.
+6. **S6 (`payoff_bedroom_night`, `f1787–f1981`, `6.50 s`, `night_blue`):** Rises out of the `"PAID"` shipping box (`f1787`) onto console & game case (`f1812–f1832`), pulls back to the 1:1 bedroom-door vs door-sized TV side-by-side reveal (`f1865–f1894`), and settles on Guy's freshly short-haired smug grin (`Q5` clean hold `f1922–f1981`, zero forced whip).
+
+## 2. Standing Camera & Bounds Rules Checked
+- **Explicit inward `drift` (`SI-A10`):** Every station sets explicit `drift` (m/s) directed away from nearby walls so `_rest_motion`'s automatic sideways slide can never push the camera through a room boundary. Validated by `episodes/waited-13-years-haircut/tools_lead/check_camera_bounds.py` against all 1982 frames of `out/plan/camera_baked.json`.
+- **Card-to-wall clearance (`SI-A9`):** Every character mark sits `>= 0.60 m` clear of all interior back/side walls (`y <= 5.20` inside `y = 6.0` rooms; `x` clear of dividers).
+- **Zero unknown transitions (`SI-A13`):** `"transitions"` is omitted from `film.json` because `film.js`'s `drawTransition` draws a spoked wheel on any kind other than `match`/`calendar`/`steam`. Place cuts occur cleanly on take boundaries.
+- **No captions (`SI-A2`, `NOTES.md`):** `"captions": false`, while every head centre is still kept above the `0.58–0.76` band (`y ~ 0.44–0.51`) so framing passes the standard `film_plan.py` gate cleanly.

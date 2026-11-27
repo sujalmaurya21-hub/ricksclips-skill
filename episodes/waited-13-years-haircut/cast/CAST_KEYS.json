@@ -1,0 +1,39 @@
+{
+  "face_shadow": true,
+  "face_shadow_rule": "CB 2026-11-15: keep template drawn face shadow (face_shadow: true); keep generated card_shade off (amount 0, rim_amount 0, lights []) so faces stay clean crisp white.",
+  "_note": "Episode cast manifest for 'He Waited 13 Years For A Haircut' (Stage 4 Part A1). Matches examples/lightning-spear/cast/CAST_KEYS.json. puppet_pkg paths are relative to film.json at episodes/waited-13-years-haircut/.",
+  "puppet_pkg": [
+    "cast",
+    "../../templates/vector2d_characters/code"
+  ],
+  "cast": {
+    "guy_short":         { "puppet": "cast:haircut/guy_short",         "height": 1.70, "heads_tall": 2.9 },
+    "guy_ears":          { "puppet": "cast:haircut/guy_ears",          "height": 1.70, "heads_tall": 2.9 },
+    "guy_shoulders":     { "puppet": "cast:haircut/guy_shoulders",     "height": 1.70, "heads_tall": 2.9 },
+    "guy_waist":         { "puppet": "cast:haircut/guy_waist",         "height": 1.70, "heads_tall": 2.9 },
+    "guy_knees":         { "puppet": "cast:haircut/guy_knees",         "height": 1.70, "heads_tall": 2.9 },
+    "guy_short_braid":   { "puppet": "cast:haircut/guy_short_braid",   "height": 1.70, "heads_tall": 2.9 },
+    "guy_knees_braided": { "puppet": "cast:haircut/guy_knees_braided", "height": 1.70, "heads_tall": 2.9 },
+    "barber":            { "puppet": "cast:haircut/barber",            "height": 1.74, "heads_tall": 2.9 },
+    "boss":              { "puppet": "cast:haircut/boss",              "height": 1.74, "heads_tall": 2.9 },
+    "mom":               { "puppet": "cast:haircut/mom",               "height": 1.66, "heads_tall": 2.9 },
+    "kid_a":             { "puppet": "cast:haircut/kid_a",             "height": 1.24, "heads_tall": 2.5 },
+    "kid_b":             { "puppet": "cast:haircut/kid_b",             "height": 1.22, "heads_tall": 2.5 },
+    "wigmaker":          { "puppet": "cast:haircut/wigmaker",          "height": 1.64, "heads_tall": 2.9 }
+  },
+  "costume_shade": {
+    "amount": 0.45,
+    "start": 0.35,
+    "cool": 0.15,
+    "smooth": 40,
+    "keep_drawn_light": true
+  },
+  "card_shade": {
+    "style": "rick",
+    "amount": 0,
+    "rim_amount": 0,
+    "rim_width": 0.9,
+    "hat_shadow": 0,
+    "lights": []
+  }
+}

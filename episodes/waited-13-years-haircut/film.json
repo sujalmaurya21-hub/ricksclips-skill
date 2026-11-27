@@ -31,7 +31,7 @@
     "vignette": 0.7
   },
   "camera_idea": {
-    "name": "Connected neighborhood street with 5 clean place cuts and one 3.45 s golden hair-growth tracking glide",
+    "name": "Connected neighborhood street with 5 clean place cuts and one 5.0 s golden hair-growth tracking glide",
     "why": "Keeps the barbershop, bedroom, shop counter bay, and game store in one continuous 3D block so years pass via foreground wipes (streetlamp, brick pier, bus, window mullion, tree), cutting only at the 5 story/light turns (S1 day -> S2 golden -> S3 midnight -> S4 golden wig atelier -> S5 day 3D piggy-bank studio -> S6 night bedroom payoff)."
   },
   "places": {
@@ -56,7 +56,7 @@
       "set": "street",
       "light": "golden",
       "state": "delays",
-      "backdrop": 10.0,
+      "backdrop": 8.5,
       "light_over": {
         "top": "#5a7ec2",
         "hor": "#ffd08e",
@@ -73,17 +73,17 @@
       "set": "street",
       "light": "night",
       "state": "night_cut",
-      "backdrop": 8.5,
+      "backdrop": 9.5,
       "light_over": {
-        "top": "#152954",
-        "hor": "#345996",
-        "sun": "#9ec4ff",
-        "si": 1.45,
-        "amb": "#6d94d6",
-        "ai": 1.38,
+        "top": "#22468a",
+        "hor": "#5082c8",
+        "sun": "#bad8ff",
+        "si": 1.95,
+        "amb": "#94bef8",
+        "ai": 1.95,
         "dir": [-5.0, 9.0, -3.0],
-        "tint": "#e4ecff",
-        "card_gain": 1.05,
+        "tint": "#e8f1ff",
+        "card_gain": 1.08,
         "card_shade": { "amount": 0, "rim_amount": 0, "lights": [] }
       }
     },
@@ -125,15 +125,15 @@
       "state": "payoff",
       "backdrop": 7.0,
       "light_over": {
-        "top": "#152954",
-        "hor": "#345996",
-        "sun": "#9ec4ff",
-        "si": 1.45,
-        "amb": "#6d94d6",
-        "ai": 1.38,
+        "top": "#22468a",
+        "hor": "#5082c8",
+        "sun": "#bad8ff",
+        "si": 1.95,
+        "amb": "#94bef8",
+        "ai": 1.95,
         "dir": [-5.0, 9.0, -3.0],
-        "tint": "#e4ecff",
-        "card_gain": 1.05,
+        "tint": "#e8f1ff",
+        "card_gain": 1.08,
         "card_shade": { "amount": 0, "rim_amount": 0, "lights": [] }
       }
     }
@@ -141,9 +141,9 @@
   "cast": {
     "guy_short":         { "puppet": "cast:haircut/guy_short",         "height": 1.70, "heads_tall": 2.9 },
     "guy_ears":          { "puppet": "cast:haircut/guy_ears",          "height": 1.70, "heads_tall": 2.9 },
-    "guy_shoulders":     { "puppet": "cast:haircut/guy_shoulders",     "height": 1.70, "heads_tall": 2.9 },
-    "guy_waist":         { "puppet": "cast:haircut/guy_waist",         "height": 1.70, "heads_tall": 2.9 },
-    "guy_knees":         { "puppet": "cast:haircut/guy_knees",         "height": 1.70, "heads_tall": 2.9 },
+    "guy_shoulders":     { "puppet": "cast:haircut/guy_shoulders",     "height": 1.70, "heads_tall": 2.9, "walk_speed": 3.6 },
+    "guy_waist":         { "puppet": "cast:haircut/guy_waist",         "height": 1.70, "heads_tall": 2.9, "walk_speed": 3.8 },
+    "guy_knees":         { "puppet": "cast:haircut/guy_knees",         "height": 1.70, "heads_tall": 2.9, "walk_speed": 3.6 },
     "guy_knees_braided": { "puppet": "cast:haircut/guy_knees_braided", "height": 1.70, "heads_tall": 2.9 },
     "guy_short_braid":   { "puppet": "cast:haircut/guy_short_braid",   "height": 1.70, "heads_tall": 2.9 },
     "guy_final":         { "puppet": "cast:haircut/guy_short",         "height": 1.70, "heads_tall": 2.9 },
@@ -160,8 +160,8 @@
       "grip": "handle", "hand": "R", "face": "out", "scale": 2.2,
       "angle": [[0, -20], [705, -35], [716, -10], [753, -5], [1276, -24], [1282, 6]],
       "tip_at": [
-        { "f0": 706, "f1": 725, "at": [-7.30, 2.78, 1.08], "ramp": [4, 4] },
-        { "f0": 1277, "f1": 1288, "at": [-8.35, 2.82, 1.18], "ramp": [3, 3] }
+        { "f0": 706, "f1": 725, "at": [-4.30, -1.72, 1.08], "ramp": [4, 4] },
+        { "f0": 1277, "f1": 1288, "at": [-8.28, 3.05, 1.18], "ramp": [3, 3] }
       ]
     },
     {
@@ -198,7 +198,7 @@
       "who": "guy_shoulders", "obj": "hairbrush", "module": "sets/props.js", "builder": "buildHairbrush",
       "grip": "pole", "hand": "R", "scale": 2.2,
       "angle": [[600, -72], [612, -108], [622, -64]],
-      "tip_at": [{ "f0": 608, "f1": 625, "at": [1.45, 3.20, 1.08], "ramp": [4, 4] }]
+      "tip_at": [{ "f0": 604, "f1": 616, "at": [1.45, 3.20, 1.08], "ramp": [4, 4] }]
     },
     {
       "who": "barber", "obj": "broom", "module": "sets/props.js", "builder": "buildBroom",
@@ -221,11 +221,11 @@
     {
       "who": "wigmaker", "obj": "price_tag", "module": "sets/props.js", "builder": "buildPriceTag",
       "grip": "hang", "hand": "R", "scale": 2.5, "opts": { "label": "$2,500" },
-      "tip_at": [{ "f0": 1686, "f1": 1714, "at": [1.10, 1.55, 1.38], "ramp": [4, 4] }]
+      "tip_at": [{ "f0": 1686, "f1": 1714, "at": [0.68, 1.80, 1.38], "ramp": [4, 4] }]
     }
   ],
   "hand_at": [
-    { "who": "kid_a",    "hand": "R", "f0": 1150, "f1": 1176, "at": [12.75, -1.60, 0.55] },
+    { "who": "kid_a",    "hand": "R", "f0": 1150, "f1": 1176, "at": [13.40, -1.60, 0.55] },
     { "who": "wigmaker", "hand": "R", "f0": 1548, "f1": 1558, "at": "dye_bottle" },
     { "who": "wigmaker", "hand": "R", "f0": 1574, "f1": 1584, "at": "bleach_bottle" },
     { "who": "wigmaker", "hand": "R", "f0": 1602, "f1": 1612, "at": "trim_shears" }
@@ -236,73 +236,77 @@
       "place": "barbershop_home_day",
       "stations": [
         {
-          "at": 0, "word": "cut", "hold": 1.15,
-          "pos": [-8.00, 0.55, 1.28], "aim": [-8.00, 3.00, 1.28], "lens": 24,
+          "at": 0, "word": "cut", "hold": 1.10,
+          "pos": [-8.65, 0.35, 1.30], "aim": [-7.95, 3.20, 1.32], "lens": 24,
           "framing": "W", "subject": "guy_short",
           "shows": ["barber", "chair", "scissors", "hair", "gta", "2013"],
-          "drift": [0.22, 0.04, 0.0]
+          "drift": [0.30, 0.02, 0.0]
         },
         {
-          "at": ["launched", 1, 0], "lead": 5, "hold": 0.65,
-          "via": [[-5.20, 0.45, 1.30], [-5.20, -1.40, 1.30], [0.80, -1.40, 1.30], [1.20, 0.45, 1.25]],
-          "pos": [1.55, 1.30, 1.18], "aim": [2.25, 3.35, 0.92], "lens": 24,
+          "at": ["told", 1, 0], "lead": 5, "travel": 1.50, "hold": 1.05,
+          "pos": [-7.25, 0.70, 1.30], "aim": [-7.95, 3.20, 1.32], "lens": 24,
+          "framing": "W", "subject": "barber",
+          "shows": ["guy_short", "chair", "scissors", "2013"],
+          "drift": [0.24, 0.02, 0.0]
+        },
+        {
+          "at": ["launched", 1, 0], "lead": 5, "travel": 2.90, "hold": 0.55,
+          "via": [[-5.35, 0.28, 1.30], [-4.80, -1.65, 1.30], [-1.50, -1.65, 1.30], [0.60, 0.00, 1.28]],
+          "pos": [1.60, 0.75, 1.24], "aim": [1.95, 3.35, 1.16], "lens": 24,
           "framing": "O", "subject": "desk",
           "shows": ["controller", "gta", "tv", "guy_short"],
-          "drift": [0.18, 0.04, 0.0]
+          "drift": [0.28, 0.02, 0.0]
         },
         {
-          "at": ["2016", 1, 0], "lead": 5, "hold": 0.95,
-          "via": [[0.80, -0.80, 1.30], [-4.50, -3.20, 1.30]],
-          "pos": [-7.95, -4.30, 1.28], "aim": [-7.95, -1.65, 1.28], "lens": 24,
+          "at": ["2016", 1, 0], "lead": 5, "hold": 2.00,
+          "via": [[-0.50, -0.25, 1.28], [-3.00, -2.50, 1.28]],
+          "pos": [-5.65, -4.55, 1.30], "aim": [-5.35, -1.65, 1.32], "lens": 24,
           "framing": "W", "subject": "guy_ears",
           "shows": ["barber", "ears", "hair", "barbershop", "rapunzel"],
-          "drift": [0.26, 0.0, 0.0]
+          "drift": [0.28, 0.0, 0.0]
         },
         {
-          "at": ["controller", 1, 0], "lead": 5, "hold": 0.65,
-          "via": [[-2.50, -3.20, 1.30], [1.00, -1.20, 1.30]],
-          "pos": [1.55, 0.65, 1.28], "aim": [2.05, 3.25, 1.28], "lens": 24,
+          "at": ["controller", 1, 0], "lead": 5, "travel": 3.60, "hold": 0.50,
+          "via": [[-2.40, -2.50, 1.30], [0.10, -0.25, 1.30]],
+          "pos": [1.60, 0.55, 1.30], "aim": [1.95, 3.25, 1.32], "lens": 24,
           "framing": "W", "subject": "guy_shoulders",
           "shows": ["desk", "controller", "hair", "2019", "boss", "counter"],
-          "drift": [0.20, 0.02, 0.0]
+          "drift": [0.28, 0.02, 0.0]
         },
         {
-          "at": ["hairnet", 1, 0], "lead": 5, "hold": 0.95,
-          "pos": [4.35, 1.50, 1.28], "aim": [4.85, 4.10, 1.28], "lens": 24,
+          "at": ["hairnet", 1, 0], "lead": 5, "hold": 0.85,
+          "pos": [4.40, 1.45, 1.30], "aim": [4.85, 4.15, 1.32], "lens": 24,
           "framing": "W", "subject": "boss",
           "shows": ["hairnet", "counter", "guy_shoulders"],
-          "drift": [-0.18, 0.02, 0.0]
+          "drift": [-0.28, 0.02, 0.0]
         },
         {
-          "at": ["scissors", 1, 0], "lead": 5, "hold": 0.85,
-          "via": [[1.40, 1.30, 1.30]],
-          "pos": [-1.35, 2.75, 1.24], "aim": [-2.05, 5.15, 0.88], "lens": 24,
-          "framing": "O", "subject": "pillow",
-          "shows": ["scissors", "mom", "bedroom_door"],
-          "drift": [-0.14, 0.02, 0.0]
+          "at": ["pillow", 1, 0], "lead": 6, "hold": 0.50,
+          "pos": [-0.95, 2.00, 1.28], "aim": [-1.45, 4.65, 1.30], "lens": 24,
+          "framing": "M", "subject": "mom",
+          "shows": ["pillow", "scissors", "bedroom_door"],
+          "drift": [-0.26, 0.02, 0.0]
         },
         {
-          "at": ["explained", 1, 0], "lead": 5, "hold": 1.65,
-          "pos": [0.95, 1.20, 1.30], "aim": [1.45, 3.25, 1.30], "lens": 24,
+          "at": ["explained", 1, 0], "lead": 5, "hold": 0.90,
+          "pos": [1.10, 0.70, 1.30], "aim": [1.45, 3.25, 1.32], "lens": 24,
           "framing": "M", "subject": "guy_shoulders",
           "shows": ["hairbrush", "hair", "desk"],
-          "drift": [0.16, 0.02, 0.0]
+          "drift": [0.26, 0.02, 0.0]
         },
         {
-          "at": ["promised", 1, 0], "lead": 5, "hold": 0.70,
-          "via": [[1.20, -1.20, 1.35]],
-          "pos": [6.10, -4.60, 1.48], "aim": [9.55, 0.25, 1.98], "lens": 24,
+          "at": ["promised", 1, 0], "lead": 5, "hold": 0.45,
+          "pos": [1.80, -5.40, 1.48], "aim": [9.55, 0.25, 2.02], "lens": 34,
           "framing": "P", "subject": "game_window",
           "shows": ["game", "2025", "gta", "wipe_bus"],
-          "drift": [0.22, 0.0, 0.0]
+          "drift": [0.28, 0.0, 0.0], "drift_aim": 1.0
         },
         {
-          "at": ["sharpened", 1, 0], "lead": 5, "hold": 1.15,
-          "via": [[-5.20, -1.50, 1.30], [-5.20, 0.45, 1.30]],
-          "pos": [-7.35, 0.85, 1.30], "aim": [-7.20, 2.95, 1.30], "lens": 24,
+          "at": ["sharpened", 1, 0], "lead": 5, "hold": 1.00,
+          "pos": [-4.20, -4.35, 1.30], "aim": [-4.20, -1.60, 1.32], "lens": 24,
           "framing": "M", "subject": "barber",
-          "shows": ["scissors", "whetstone", "chair", "rapunzel"],
-          "drift": [-0.16, 0.02, 0.0]
+          "shows": ["scissors", "whetstone", "barber_pole", "rapunzel"],
+          "drift": [-0.28, 0.0, 0.0]
         }
       ]
     },
@@ -311,39 +315,39 @@
       "place": "street_delays_golden",
       "stations": [
         {
-          "at": 775, "word": "delayed", "hold": 1.25,
-          "pos": [9.55, -3.55, 1.54], "aim": [9.55, 0.25, 2.02], "lens": 24,
+          "at": 775, "word": "delayed", "hold": 1.00,
+          "pos": [6.80, -3.75, 1.54], "aim": [9.55, 0.25, 2.02], "lens": 24,
           "framing": "P", "subject": "game_window",
           "shows": ["delayed", "may", "2026", "rockstar"],
-          "drift": [0.24, 0.0, 0.0]
+          "drift": [0.34, 0.0, 0.0], "drift_aim": 1.0
         },
         {
-          "at": ["November", 1, 0], "lead": 5, "hold": 0.65,
-          "pos": [10.45, -3.65, 1.54], "aim": [9.65, 0.25, 2.02], "lens": 24,
+          "at": ["November", 1, 0], "lead": 5, "travel": 3.00, "hold": 0.45,
+          "pos": [11.40, -3.65, 1.54], "aim": [9.55, 0.25, 2.02], "lens": 24,
           "framing": "P", "subject": "game_window",
           "shows": ["delayed", "november", "wipe_mullion"],
-          "drift": [-0.24, 0.0, 0.0]
+          "drift": [-0.34, 0.0, 0.0], "drift_aim": 1.0
         },
         {
-          "at": ["laughed", 1, 0], "lead": 5, "hold": 0.80,
-          "pos": [3.20, -4.15, 1.28], "aim": [3.20, -1.55, 1.28], "lens": 24,
+          "at": ["laughed", 1, 0], "lead": 5, "hold": 0.50,
+          "pos": [2.00, -4.35, 1.30], "aim": [2.00, -1.55, 1.32], "lens": 24,
           "framing": "W", "subject": "barber",
           "shows": ["barber", "sidewalk"],
-          "drift": [0.22, 0.0, 0.0]
+          "drift": [0.28, 0.0, 0.0]
         },
         {
-          "at": ["smiled", 1, 0], "lead": 5, "hold": 0.65,
-          "pos": [6.70, -3.75, 1.32], "aim": [6.70, -1.60, 1.32], "lens": 24,
-          "framing": "M", "subject": "guy_shoulders",
-          "shows": ["hair", "shoulders", "waist", "knees", "sidewalk"],
-          "drift": [0.20, 0.0, 0.0]
+          "at": ["Each", 2, 0], "lead": 5, "hold": 0.48,
+          "pos": [2.60, -4.35, 1.30], "aim": [2.60, -1.60, 1.32], "lens": 24,
+          "framing": "W", "subject": "guy_shoulders",
+          "shows": ["hair", "shoulders", "waist", "knees", "kid_a", "kid_b", "sidewalk"],
+          "drift": [0.28, 0.0, 0.0]
         },
         {
-          "at": ["touch", 1, 0], "lead": 5, "travel": 3.45, "hold": 1.05,
-          "pos": [12.30, -4.35, 1.24], "aim": [12.60, -1.60, 1.22], "lens": 24,
+          "at": ["luck", 1, 0], "lead": 5, "travel": 5.00, "hold": 0.65,
+          "pos": [13.80, -4.65, 1.30], "aim": [13.80, -1.60, 1.32], "lens": 24,
           "framing": "W", "subject": "guy_knees",
           "shows": ["hair", "shoulders", "waist", "knees", "kid_a", "kid_b", "luck"],
-          "drift": [0.20, 0.0, 0.0]
+          "drift": [0.28, 0.0, 0.0]
         }
       ]
     },
@@ -352,33 +356,33 @@
       "place": "midnight_cut_night",
       "stations": [
         {
-          "at": 1183, "word": "midnight", "hold": 0.90,
-          "pos": [11.00, -4.60, 1.54], "aim": [11.20, 0.10, 2.08], "lens": 24,
+          "at": 1183, "word": "midnight", "hold": 0.60,
+          "pos": [4.60, -5.80, 1.54], "aim": [10.60, 0.10, 2.15], "lens": 32,
           "framing": "P", "subject": "midnight_clock",
           "shows": ["game_window", "gta", "november", "guy_knees_braided"],
-          "drift": [-0.26, 0.0, 0.0]
+          "drift": [-0.36, 0.0, 0.0], "drift_aim": 1.0
         },
         {
-          "at": ["Snip", 1, 0], "lead": 5, "travel": 2.20, "hold": 0.45,
-          "via": [[1.00, -4.10, 1.35], [-5.20, -1.80, 1.32], [-5.20, 0.45, 1.34]],
-          "pos": [-7.70, 1.25, 1.36], "aim": [-7.95, 2.85, 1.36], "lens": 24,
+          "at": ["Snip", 1, 0], "lead": 5, "travel": 2.50, "hold": 0.37,
+          "via": [[-0.20, -4.40, 1.46], [-4.50, -2.20, 1.40], [-5.25, 0.30, 1.34]],
+          "pos": [-7.85, 0.55, 1.30], "aim": [-7.95, 3.15, 1.32], "lens": 24,
           "framing": "C", "subject": "barber",
           "shows": ["scissors", "guy_knees_braided", "braid", "chair"],
-          "drift": [-0.10, 0.02, 0.0]
+          "drift": [-0.22, 0.02, 0.0]
         },
         {
-          "at": ["chair", 1, 0], "lead": 4, "travel": 0.45, "hold": 1.35,
-          "pos": [-7.95, 0.55, 1.16], "aim": [-7.95, 3.05, 0.86], "lens": 24,
+          "at": ["chair", 1, 2], "lead": 4, "travel": 0.45, "hold": 1.85,
+          "pos": [-10.40, 0.65, 1.08], "aim": [-8.30, 3.05, 0.80], "lens": 24,
           "framing": "P", "subject": "chair",
           "shows": ["hair_mound", "floor", "hair"],
-          "drift": [0.18, 0.02, 0.0]
+          "drift": [0.30, 0.02, 0.0]
         },
         {
-          "at": ["grabbed", 1, 0], "lead": 5, "hold": 1.50,
-          "pos": [-7.95, 0.48, 1.28], "aim": [-7.95, 2.95, 1.28], "lens": 24,
+          "at": ["broom", 1, 0], "lead": 5, "travel": 2.15, "hold": 1.20,
+          "pos": [-7.95, 0.42, 1.30], "aim": [-7.95, 3.15, 1.32], "lens": 24,
           "framing": "W", "subject": "barber",
           "shows": ["broom", "guy_short_braid", "shipping_box", "braid", "hair_mound"],
-          "drift": [-0.18, 0.03, 0.0]
+          "drift": [-0.28, 0.02, 0.0]
         }
       ]
     },
@@ -387,25 +391,32 @@
       "place": "wig_atelier",
       "stations": [
         {
-          "at": 1472, "word": "wig", "hold": 1.25,
-          "pos": [0.05, -0.60, 1.28], "aim": [0.00, 2.15, 1.28], "lens": 24,
+          "at": 1472, "word": "wig", "hold": 0.90,
+          "pos": [0.00, -0.75, 1.30], "aim": [-0.05, 2.25, 1.32], "lens": 24,
           "framing": "W", "subject": "wigmaker",
           "shows": ["braid", "bench", "wig_stand", "hair", "dye_bottle", "bleach_bottle", "trim_shears"],
-          "drift": [0.18, 0.02, 0.0]
+          "drift": [0.34, 0.02, 0.0]
         },
         {
-          "at": ["dyed", 1, 0], "lead": 5, "hold": 1.90,
-          "pos": [-0.18, -0.05, 1.24], "aim": [-0.20, 1.22, 0.96], "lens": 24,
-          "framing": "O", "subject": "bench",
-          "shows": ["dye_bottle", "bleach_bottle", "trim_shears", "braid", "hair"],
-          "drift": [0.14, 0.0, 0.0]
+          "at": ["dyed", 1, 0], "lead": 5, "hold": 0.90,
+          "pos": [-1.25, -0.55, 1.28], "aim": [-0.10, 2.25, 1.28], "lens": 24,
+          "framing": "M", "subject": "wigmaker",
+          "shows": ["bench", "dye_bottle", "bleach_bottle", "trim_shears", "braid", "hair"],
+          "drift": [0.32, 0.02, 0.0]
         },
         {
-          "at": ["inch", 1, 0], "lead": 5, "hold": 2.20,
-          "pos": [0.60, -0.75, 1.28], "aim": [0.65, 1.85, 1.28], "lens": 24,
+          "at": ["inch", 1, 0], "lead": 5, "travel": 2.00, "hold": 0.70,
+          "pos": [0.35, -1.15, 1.30], "aim": [0.35, 2.00, 1.32], "lens": 24,
           "framing": "W", "subject": "guy_short_braid",
           "shows": ["wigmaker", "price_tag", "braid", "bench", "scales", "head"],
-          "drift": [-0.16, 0.02, 0.0]
+          "drift": [-0.34, 0.02, 0.0]
+        },
+        {
+          "at": ["price", 1, 0], "lead": 5, "travel": 0.80, "hold": 0.95,
+          "pos": [0.35, -0.75, 1.30], "aim": [0.35, 2.00, 1.32], "lens": 24,
+          "framing": "C", "subject": "wigmaker",
+          "shows": ["guy_short_braid", "price_tag", "braid", "head"],
+          "drift": [-0.20, 0.02, 0.0]
         }
       ]
     },
@@ -414,11 +425,18 @@
       "place": "piggy_bank_vault",
       "stations": [
         {
-          "at": 1717, "word": "piggy", "hold": 2.20,
-          "pos": [0.46, -1.90, 1.46], "aim": [0.00, 1.20, 1.46], "lens": 24,
+          "at": 1717, "hold": 0.55,
+          "pos": [0.55, -2.05, 1.46], "aim": [0.00, 1.20, 1.46], "lens": 24,
           "framing": "O", "subject": "piggy_plinth",
           "shows": ["coin_chute", "full_gauge", "piggy"],
-          "creep": 0.0055, "drift": [-0.20, 0.04, 0.0]
+          "creep": 0.0015, "drift": [-0.36, 0.02, 0.0]
+        },
+        {
+          "at": ["opens", 1, 0], "lead": 5, "travel": 0.60, "hold": 1.00,
+          "pos": [0.15, -1.25, 1.48], "aim": [0.00, 1.20, 1.48], "lens": 24,
+          "framing": "O", "subject": "piggy_plinth",
+          "shows": ["coin_chute", "full_gauge", "piggy"],
+          "creep": 0.0015, "drift": [-0.28, 0.02, 0.0]
         }
       ]
     },
@@ -427,153 +445,151 @@
       "place": "payoff_bedroom_night",
       "stations": [
         {
-          "at": 1787, "word": "box", "hold": 1.25,
+          "at": 1787, "hold": 0.55,
           "pos": [0.22, 2.75, 0.94], "aim": [0.35, 4.75, 0.62], "lens": 24,
           "framing": "O", "subject": "shipping_box",
           "shows": ["console", "game", "tv"],
           "drift": [0.18, 0.02, 0.0]
         },
         {
-          "at": ["size", 1, 0], "lead": 5, "hold": 0.85,
-          "pos": [0.25, 1.65, 1.24], "aim": [0.30, 5.88, 1.18], "lens": 24,
+          "at": ["size", 1, 0], "lead": 5, "hold": 0.60,
+          "pos": [0.00, 1.25, 1.28], "aim": [0.05, 5.88, 1.26], "lens": 24,
           "framing": "P", "subject": "tv",
-          "shows": ["bedroom_door", "console", "game"],
-          "drift": [-0.18, 0.02, 0.0]
+          "shows": ["bedroom_door", "console", "game", "guy_final"],
+          "drift": [-0.26, 0.02, 0.0], "drift_aim": 1.0
         },
         {
           "at": ["paying", 1, 0], "lead": 5, "hold": 1.85,
-          "pos": [-0.62, 1.95, 1.32], "aim": [-0.82, 4.15, 1.32], "lens": 24,
+          "pos": [-0.28, 1.50, 1.30], "aim": [-0.30, 4.55, 1.32], "lens": 24,
           "framing": "M", "subject": "guy_final",
           "shows": ["tv", "bedroom_door", "controller", "inch"],
-          "creep": 0.0032, "drift": [0.10, 0.02, 0.0]
+          "creep": 0.0016, "drift": [0.24, 0.02, 0.0]
         }
       ]
     }
   ],
   "acts": [
-    { "who": "guy_short",         "at": 0,    "pos": [-8.65, 2.85, 0.03], "view": "34",    "dir":  1, "pose": "point_out",  "face": "k:smirk",     "visible": true,  "say": [0, 8] },
-    { "who": "barber",            "at": 0,    "pos": [-7.20, 2.85, 0.03], "view": "34",    "dir": -1, "pose": "hold_out",   "face": "k:surprised", "prop": "scissors", "hand": "R", "visible": true },
-    { "who": "guy_ears",          "at": 0,    "pos": [-8.35, -1.65, 0.0], "view": "34",    "dir":  1, "pose": "stand",      "face": "k:smirk",     "visible": false },
-    { "who": "guy_shoulders",     "at": 0,    "pos": [ 2.05, 3.15, 0.03], "view": "34",    "dir":  1, "pose": "grip_box",   "face": "standard",    "visible": false },
-    { "who": "guy_waist",         "at": 0,    "pos": [ 9.50, -1.60, 0.0], "view": "34",    "dir":  1, "pose": "stand",      "face": "k:smirk",     "visible": false },
-    { "who": "guy_knees",         "at": 0,    "pos": [11.20, -1.60, 0.0], "view": "34",    "dir":  1, "pose": "stand",      "face": "k:smirk",     "visible": false },
-    { "who": "guy_knees_braided", "at": 0,    "pos": [-8.55, 2.85, 0.03], "view": "34",    "dir":  1, "pose": "stand",      "face": "k:happy",     "visible": false },
-    { "who": "guy_short_braid",   "at": 0,    "pos": [-8.65, 2.85, 0.03], "view": "34",    "dir":  1, "pose": "hold_out",   "face": "k:smirk",     "visible": false },
-    { "who": "guy_final",         "at": 0,    "pos": [-0.85, 4.15, 0.03], "view": "34",    "dir":  1, "pose": "grip_box",   "face": "k:smirk",     "visible": false },
+    { "who": "guy_short",         "at": 0,    "pos": [-8.48, 3.20, 0.03], "view": "34",    "dir":  1, "pose": "point_out",  "face": "k:smirk",     "visible": true,  "say": [0, 8] },
+    { "who": "barber",            "at": 0,    "pos": [-7.42, 3.20, 0.03], "view": "34",    "dir": -1, "pose": "hold_out",   "face": "k:surprised", "prop": "scissors", "hand": "R", "visible": true },
+    { "who": "guy_ears",          "at": 0,    "pos": [-4.82, -1.65, 0.0], "view": "34",    "dir":  1, "pose": "stand",      "face": "k:smirk",     "visible": false },
+    { "who": "guy_shoulders",     "at": 0,    "pos": [ 1.95, 3.25, 0.03], "view": "34",    "dir":  1, "pose": "grip_box",   "face": "standard",    "visible": false },
+    { "who": "guy_waist",         "at": 0,    "pos": [ 9.20, -1.60, 0.0], "view": "34",    "dir":  1, "pose": "stand",      "face": "k:smirk",     "visible": false },
+    { "who": "guy_knees",         "at": 0,    "pos": [11.80, -1.60, 0.0], "view": "34",    "dir":  1, "pose": "stand",      "face": "k:smirk",     "visible": false },
+    { "who": "guy_knees_braided", "at": 0,    "pos": [-8.48, 3.15, 0.03], "view": "34",    "dir":  1, "pose": "stand",      "face": "k:happy",     "visible": false },
+    { "who": "guy_short_braid",   "at": 0,    "pos": [-8.48, 3.15, 0.03], "view": "34",    "dir":  1, "pose": "hold_out",   "face": "k:smirk",     "visible": false },
+    { "who": "guy_final",         "at": 0,    "pos": [-0.68, 4.55, 0.03], "view": "34",    "dir":  1, "pose": "grip_box",   "face": "k:smirk",     "visible": false },
     { "who": "boss",              "at": 0,    "pos": [ 4.85, 4.15, 0.03], "view": "34",    "dir": -1, "pose": "hold_out",   "face": "k:angry",     "visible": false },
-    { "who": "mom",               "at": 0,    "pos": [-1.25, 4.65, 0.03], "view": "34",    "dir": -1, "pose": "hold_out",   "face": "k:sad",       "visible": false },
-    { "who": "wigmaker",          "at": 0,    "pos": [-0.10, 2.28, 0.03], "view": "front", "dir":  1, "pose": "hold_out",   "face": "k:surprised", "visible": false },
-    { "who": "kid_a",             "at": 0,    "pos": [13.35, -1.55, 0.0], "view": "34",    "dir": -1, "pose": "stand",      "face": "k:happy",     "visible": false },
-    { "who": "kid_b",             "at": 0,    "pos": [14.05, -1.68, 0.0], "view": "34",    "dir": -1, "pose": "stand",      "face": "k:happy",     "visible": false },
+    { "who": "mom",               "at": 0,    "pos": [-1.35, 4.65, 0.03], "view": "34",    "dir": -1, "pose": "hold_out",   "face": "k:sad",       "visible": false },
+    { "who": "wigmaker",          "at": 0,    "pos": [-0.10, 2.25, 0.03], "view": "front", "dir":  1, "pose": "hold_out",   "face": "k:surprised", "visible": false },
+    { "who": "kid_a",             "at": 0,    "pos": [13.95, -1.55, 0.0], "view": "34",    "dir": -1, "pose": "stand",      "face": "k:happy",     "visible": false },
+    { "who": "kid_b",             "at": 0,    "pos": [14.45, -1.65, 0.0], "view": "34",    "dir": -1, "pose": "stand",      "face": "k:happy",     "visible": false },
 
     { "who": "guy_short",         "at": ["comes", 1, 0],     "pose": "cool",      "face": "k:happy" },
     { "who": "barber",            "at": ["told", 1, 0],      "pose": "shrug",     "face": "k:open",      "prop": "scissors", "hand": "R" },
     { "who": "guy_short",         "at": ["2013", 1, 0],      "pose": "hands_hips","face": "k:smirk" },
-    { "who": "guy_short",         "at": ["walked", 1, 0],    "pos": [-5.20, 1.40, 0.03], "walk": true, "pose": "stand", "face": "k:happy" },
-    { "who": "barber",            "at": ["uncut", 1, 0],     "pose": "hands_hips","face": "standard",    "prop": "scissors", "hand": "R" },
-    { "who": "guy_short",         "at": 170,                 "exit": true },
-    { "who": "barber",            "at": 170,                 "exit": true },
+    { "who": "barber",            "at": 115,                 "pose": "hands_hips","face": "standard",    "prop": "scissors", "hand": "R" },
+    { "who": "guy_short",         "at": 122,                 "exit": true },
+    { "who": "barber",            "at": 122,                 "exit": true },
 
-    { "who": "guy_short",         "at": ["figured", 1, -4],  "pos": [1.55, 3.20, 0.03], "view": "34", "dir": 1, "pose": "finger_up", "face": "k:smirk", "visible": true },
-    { "who": "guy_short",         "at": ["three", 1, 0],     "pose": "point_up",  "face": "k:happy" },
-    { "who": "guy_short",         "at": 261,                 "exit": true },
+    { "who": "guy_short",         "at": 198,                 "pos": [1.85, 3.30, 0.03], "view": "34", "dir": 1, "pose": "finger_up", "face": "k:smirk", "visible": true },
+    { "who": "guy_short",         "at": ["launched", 1, 4],  "pose": "point_up",  "face": "k:happy" },
+    { "who": "guy_short",         "at": 222,                 "exit": true },
 
-    { "who": "guy_ears",          "at": 261,                 "pos": [-8.35, -1.65, 0.0], "view": "34", "dir": 1, "pose": "stand",      "face": "k:open",  "visible": true },
-    { "who": "barber",            "at": 261,                 "pos": [-7.10, -1.60, 0.0], "view": "34", "dir": -1,"pose": "point_out",  "face": "k:happy", "prop": null, "hand": null, "visible": true },
+    { "who": "guy_ears",          "at": 260,                 "pos": [-4.82, -1.65, 0.0], "view": "34", "dir": 1, "pose": "stand",      "face": "k:open",  "visible": true },
+    { "who": "barber",            "at": 260,                 "pos": [-5.88, -1.65, 0.0], "view": "34", "dir": -1,"pose": "point_out",  "face": "k:happy", "prop": null, "hand": null, "visible": true },
     { "who": "guy_ears",          "at": ["ears", 1, 0],      "pose": "shrug",     "face": "k:smirk" },
     { "who": "barber",            "at": ["barber", 2, 0],    "pose": "hand_mouth","face": "k:happy" },
-    { "who": "barber",            "at": ["Rapunzel", 1, 0],  "pose": "point_out", "face": "k:happy" },
-    { "who": "guy_ears",          "at": 387,                 "exit": true },
-    { "who": "barber",            "at": 387,                 "exit": true },
+    { "who": "guy_ears",          "at": 342,                 "exit": true },
+    { "who": "barber",            "at": 342,                 "exit": true },
 
-    { "who": "guy_shoulders",     "at": 387,                 "pos": [2.05, 3.15, 0.03], "view": "34", "dir": 1, "pose": "grip_box", "face": "standard", "prop": "controller", "hand": "R", "visible": true },
+    { "who": "guy_shoulders",     "at": 430,                 "pos": [1.95, 3.25, 0.03], "view": "34", "dir": 1, "pose": "grip_box", "face": "standard", "prop": "controller", "hand": "R", "visible": true },
     { "who": "guy_shoulders",     "at": ["controller", 1, 0],"pose": "grip_box",  "face": "k:open",   "prop": "controller", "hand": "R" },
-    { "who": "boss",              "at": ["boss", 1, -4],     "pos": [4.85, 4.15, 0.03], "view": "34", "dir": -1,"pose": "hold_out", "face": "k:angry", "prop": "hairnet", "hand": "R", "visible": true },
+    { "who": "guy_shoulders",     "at": 450,                 "exit": true },
+
+    { "who": "boss",              "at": 468,                 "pos": [4.85, 4.15, 0.03], "view": "34", "dir": -1,"pose": "hold_out", "face": "k:angry", "prop": "hairnet", "hand": "R", "visible": true },
     { "who": "boss",              "at": ["hairnet", 1, 0],   "pose": "hold_out",  "face": "k:angry",  "prop": "hairnet", "hand": "R" },
     { "who": "boss",              "at": ["Wear", 1, 0],      "pose": "point_out", "face": "k:angry",  "prop": "hairnet", "hand": "R", "say": [54, 55] },
-    { "who": "boss",              "at": 507,                 "exit": true },
-    { "who": "guy_shoulders",     "at": 507,                 "exit": true },
+    { "who": "boss",              "at": 506,                 "exit": true },
 
-    { "who": "mom",               "at": ["mom", 1, 0],       "pos": [-1.20, 4.55, 0.03], "view": "34", "dir": -1, "pose": "hold_out", "face": "k:sad", "prop": "scissors", "hand": "R", "visible": true },
-    { "who": "mom",               "at": ["scissors", 1, 0],  "pose": "hands_hips","face": "k:sad",    "prop": null, "hand": null },
-    { "who": "mom",               "at": 546,                 "exit": true },
+    { "who": "mom",               "at": 534,                 "pos": [-1.35, 4.65, 0.03], "view": "34", "dir": -1, "pose": "hold_out", "face": "k:sad", "prop": "scissors", "hand": "R", "visible": true },
+    { "who": "mom",               "at": ["pillow", 1, 0],    "pose": "hands_hips","face": "k:sad",    "prop": null, "hand": null },
+    { "who": "mom",               "at": 556,                 "exit": true },
 
-    { "who": "guy_shoulders",     "at": ["Still", 1, 0],     "pos": [1.45, 3.25, 0.03], "view": "34", "dir": -1, "pose": "stand",    "face": "standard", "prop": null, "hand": null, "visible": true },
+    { "who": "guy_shoulders",     "at": 574,                 "pos": [1.45, 3.25, 0.03], "view": "34", "dir": -1, "pose": "stand",    "face": "standard", "prop": null, "hand": null, "visible": true },
     { "who": "guy_shoulders",     "at": ["explained", 1, 0], "pose": "shrug",     "face": "k:smirk" },
     { "who": "guy_shoulders",     "at": ["He", 3, 0],        "pose": "hold_out",  "face": "k:smirk",  "prop": "hairbrush", "hand": "R" },
-    { "who": "guy_shoulders",     "at": ["brushing", 1, 0],  "pose": "hold_up",   "face": "k:happy",  "prop": "hairbrush", "hand": "R" },
-    { "who": "guy_shoulders",     "at": 632,                 "exit": true },
+    { "who": "guy_shoulders",     "at": 608,                 "pose": "hold_up",   "face": "k:happy",  "prop": "hairbrush", "hand": "R" },
+    { "who": "guy_shoulders",     "at": 616,                 "exit": true },
 
-    { "who": "barber",            "at": ["barber", 3, -4],   "pos": [-7.20, 2.95, 0.03], "view": "34", "dir": -1, "pose": "hold_out", "face": "k:smirk", "prop": "scissors", "hand": "R", "visible": true },
+    { "who": "barber",            "at": 700,                 "pos": [-4.20, -1.60, 0.0], "view": "34", "dir": -1, "pose": "hold_out", "face": "k:smirk", "prop": "scissors", "hand": "R", "visible": true },
     { "who": "barber",            "at": ["sharpened", 1, 0], "pose": "hold_up",   "face": "k:happy",  "prop": "scissors", "hand": "R" },
     { "who": "barber",            "at": ["scissors", 2, 0],  "pose": "hold_out",  "face": "k:smirk",  "prop": "scissors", "hand": "R" },
     { "who": "barber",            "at": ["See", 1, 0],       "pose": "hold_up",   "face": "k:smirk",  "prop": "scissors", "hand": "R", "say": [83, 86] },
     { "who": "barber",            "at": 775,                 "exit": true },
 
-    { "who": "barber",            "at": ["barber", 4, -8],   "pos": [3.20, -1.55, 0.0], "view": "front", "dir": 1, "pose": "clap",      "face": "k:happy", "prop": null, "hand": null, "visible": true },
+    { "who": "barber",            "at": 944,                 "pos": [2.00, -1.55, 0.0], "view": "front", "dir": 1, "pose": "clap",      "face": "k:happy", "prop": null, "hand": null, "visible": true },
     { "who": "barber",            "at": ["laughed", 1, 0],   "pose": "cheer",     "face": "k:happy" },
     { "who": "barber",            "at": ["harder", 1, 0],    "pose": "lean_in",   "face": "k:happy" },
-    { "who": "barber",            "at": 995,                 "exit": true },
+    { "who": "barber",            "at": 966,                 "exit": true },
 
-    { "who": "guy_shoulders",     "at": ["Each", 2, 0],      "pos": [6.70, -1.60, 0.0], "view": "34", "dir": 1, "pose": "stand",     "face": "standard", "prop": null, "hand": null, "visible": true },
-    { "who": "guy_shoulders",     "at": ["smiled", 1, 0],    "pose": "cool",      "face": "k:smirk" },
-    { "who": "guy_shoulders",     "at": ["hair", 2, 0],      "pos": [9.45, -1.60, 0.0], "walk": true, "pose": "stand", "face": "k:smirk" },
+    { "who": "guy_shoulders",     "at": 995,                 "pos": [2.60, -1.60, 0.0], "view": "34", "dir": 1, "pose": "stand",     "face": "standard", "prop": null, "hand": null, "visible": true },
+    { "who": "guy_shoulders",     "at": 1015,                "pos": [4.10, -1.60, 0.0], "walk": true, "move_s": 1.17, "pose": "cool", "face": "k:smirk" },
+    { "who": "guy_shoulders",     "at": 1050,                "pos": [9.20, -1.60, 0.0], "walk": true, "move_s": 1.50, "pose": "stand", "face": "k:smirk" },
     { "who": "guy_shoulders",     "at": 1095,                "exit": true },
 
-    { "who": "guy_waist",         "at": 1095,                "pos": [9.45, -1.60, 0.0], "view": "34", "dir": 1, "pose": "stand",     "face": "k:smirk", "visible": true },
-    { "who": "guy_waist",         "at": 1096,                "pos": [10.85, -1.60, 0.0], "walk": true, "pose": "stand", "face": "k:happy" },
+    { "who": "guy_waist",         "at": 1095,                "pos": [9.20, -1.60, 0.0], "view": "34", "dir": 1, "pose": "stand",     "face": "k:smirk", "visible": true },
+    { "who": "guy_waist",         "at": 1096,                "pos": [11.80, -1.60, 0.0], "walk": true, "move_s": 0.67, "pose": "stand", "face": "k:happy" },
     { "who": "guy_waist",         "at": 1116,                "exit": true },
 
-    { "who": "guy_knees",         "at": 1116,                "pos": [10.85, -1.60, 0.0], "view": "34", "dir": 1, "pose": "stand",    "face": "k:smirk", "visible": true },
-    { "who": "guy_knees",         "at": 1117,                "pos": [12.35, -1.60, 0.0], "walk": true, "pose": "stand", "face": "k:happy" },
-    { "who": "kid_a",             "at": ["Kids", 1, 0],      "pos": [13.25, -1.55, 0.0], "view": "34", "dir": -1, "pose": "point_out", "face": "k:happy", "visible": true },
-    { "who": "kid_b",             "at": ["Kids", 1, 0],      "pos": [13.95, -1.68, 0.0], "view": "34", "dir": -1, "pose": "cheer",     "face": "k:happy", "visible": true },
+    { "who": "guy_knees",         "at": 1116,                "pos": [11.80, -1.60, 0.0], "view": "34", "dir": 1, "pose": "stand",    "face": "k:smirk", "visible": true },
+    { "who": "guy_knees",         "at": 1117,                "pos": [13.15, -1.60, 0.0], "walk": true, "move_s": 1.33, "pose": "stand", "face": "k:happy" },
+    { "who": "kid_a",             "at": 1145,                "pos": [13.95, -1.55, 0.0], "view": "34", "dir": -1, "pose": "point_out", "face": "k:happy", "visible": true },
+    { "who": "kid_b",             "at": 1145,                "pos": [14.45, -1.65, 0.0], "view": "34", "dir": -1, "pose": "cheer",     "face": "k:happy", "visible": true },
     { "who": "kid_a",             "at": ["touch", 1, 0],     "pose": "hold_out",  "face": "k:surprised" },
     { "who": "guy_knees",         "at": ["luck", 1, 0],      "pose": "cool",      "face": "k:smirk" },
     { "who": "guy_knees",         "at": 1183,                "exit": true },
     { "who": "kid_a",             "at": 1183,                "exit": true },
     { "who": "kid_b",             "at": 1183,                "exit": true },
 
-    { "who": "guy_knees_braided", "at": 1234,                "pos": [-5.20, -1.10, 0.03], "view": "34", "dir": -1, "pose": "stand", "face": "k:happy", "visible": true },
-    { "who": "guy_knees_braided", "at": 1236,                "pos": [-8.45, 2.85, 0.03], "walk": true, "pose": "stand", "face": "k:smirk" },
-    { "who": "barber",            "at": 1255,                "pos": [-7.30, 2.85, 0.03], "view": "34", "dir": -1, "pose": "hold_out", "face": "k:smirk", "prop": "scissors", "hand": "R", "visible": true },
+    { "who": "guy_knees_braided", "at": 1273,                "pos": [-8.48, 3.15, 0.03], "view": "34", "dir":  1, "pose": "stand",    "face": "k:smirk", "visible": true },
+    { "who": "barber",            "at": 1273,                "pos": [-7.42, 3.15, 0.03], "view": "34", "dir": -1, "pose": "hold_out", "face": "k:smirk", "prop": "scissors", "hand": "R", "visible": true },
     { "who": "barber",            "at": ["Snip", 1, 0],      "pose": "hold_up",   "face": "k:happy", "prop": "scissors", "hand": "R" },
     { "who": "guy_knees_braided", "at": 1291,                "exit": true },
     { "who": "barber",            "at": 1291,                "exit": true },
 
-    { "who": "barber",            "at": ["barber", 5, -4],   "pos": [-7.20, 2.85, 0.03], "view": "34", "dir": -1, "pose": "grip_pole", "face": "k:open",  "prop": "broom", "hand": "R", "visible": true },
-    { "who": "guy_short_braid",   "at": ["barber", 5, -4],   "pos": [-8.65, 2.85, 0.03], "view": "34", "dir":  1, "pose": "hold_out",  "face": "k:smirk", "prop": "braid", "hand": "R", "visible": true },
+    { "who": "barber",            "at": 1418,                "pos": [-7.42, 3.15, 0.03], "view": "34", "dir": -1, "pose": "grip_pole", "face": "k:open",  "prop": "broom", "hand": "R", "visible": true },
+    { "who": "guy_short_braid",   "at": 1418,                "pos": [-8.48, 3.15, 0.03], "view": "34", "dir":  1, "pose": "hold_out",  "face": "k:smirk", "prop": "braid", "hand": "R", "visible": true },
     { "who": "barber",            "at": ["broom", 1, 0],     "pose": "lean_in",   "face": "standard", "prop": "broom", "hand": "R" },
     { "who": "guy_short_braid",   "at": ["grabbed", 2, 0],   "pose": "grip_box",  "face": "k:happy",  "prop": "shipping_box", "hand": "R" },
     { "who": "guy_short_braid",   "at": ["box", 1, 0],       "pose": "grip_box",  "face": "k:smirk",  "prop": "shipping_box", "hand": "R" },
     { "who": "barber",            "at": 1472,                "exit": true },
     { "who": "guy_short_braid",   "at": 1472,                "exit": true },
 
-    { "who": "wigmaker",          "at": 1472,                "pos": [-0.05, 2.28, 0.03], "view": "front", "dir": 1, "pose": "hold_out", "face": "k:surprised", "prop": "braid", "hand": "R", "visible": true },
+    { "who": "wigmaker",          "at": 1472,                "pos": [-0.10, 2.25, 0.03], "view": "front", "dir": 1, "pose": "hold_out", "face": "k:surprised", "prop": "braid", "hand": "R", "visible": true },
     { "who": "wigmaker",          "at": ["pay", 1, 0],       "pose": "hold_up",   "face": "k:happy", "prop": "braid", "hand": "R" },
     { "who": "wigmaker",          "at": ["dyed", 1, -4],     "pose": "point_out", "face": "k:open",  "prop": null, "hand": null },
     { "who": "wigmaker",          "at": ["bleached", 1, -4], "pose": "point_out", "face": "k:open",  "prop": null, "hand": null },
     { "who": "wigmaker",          "at": ["cut", 2, -4],      "pose": "point_out", "face": "k:smirk", "prop": null, "hand": null },
     { "who": "wigmaker",          "at": ["pay", 2, 0],       "pose": "hold_out",  "face": "k:happy", "prop": "price_tag", "hand": "R" },
-    { "who": "guy_short_braid",   "at": ["inch", 1, -6],     "pos": [1.30, 1.55, 0.03], "view": "34", "dir": -1, "pose": "hold_up", "face": "k:smirk", "prop": "braid", "hand": "R", "visible": true },
+    { "who": "guy_short_braid",   "at": 1632,                "pos": [0.88, 1.80, 0.03], "view": "34", "dir": -1, "pose": "hold_up", "face": "k:smirk", "prop": "braid", "hand": "R", "visible": true },
     { "who": "wigmaker",          "at": ["price", 1, 0],     "pose": "hold_out",  "face": "k:happy", "prop": "price_tag", "hand": "R" },
     { "who": "guy_short_braid",   "at": ["head", 1, 0],      "pose": "cool",      "face": "k:happy", "prop": "braid", "hand": "R" },
     { "who": "wigmaker",          "at": 1717,                "exit": true },
     { "who": "guy_short_braid",   "at": 1717,                "exit": true },
 
-    { "who": "guy_final",         "at": ["Rockstar's", 1, -2],"pos": [-0.85, 4.15, 0.03], "view": "34", "dir": 1, "pose": "grip_box", "face": "k:happy", "prop": "controller", "hand": "R", "visible": true },
+    { "who": "guy_final",         "at": 1865,                "pos": [-0.68, 4.55, 0.03], "view": "34", "dir": 1, "pose": "grip_box", "face": "k:happy", "prop": "controller", "hand": "R", "visible": true },
     { "who": "guy_final",         "at": ["paying", 1, 0],    "pose": "grip_box",  "face": "k:smirk", "prop": "controller", "hand": "R" },
     { "who": "guy_final",         "at": ["inch", 2, 0],      "pose": "cool",      "face": "k:smirk", "prop": "controller", "hand": "R", "punch": true, "punch_s": 1.2 }
   ],
   "sentences": [
     { "words": [0, 8],     "text": "I'll cut my hair when GTA VI comes out.",                         "subject": "guy_short",         "show": ["barber", "chair"], "nouns": [{ "word": "cut", "n": 1, "show": "scissors" }, { "word": "hair", "n": 1, "show": "hair" }] },
-    { "words": [9, 19],    "text": "A guy told his barber in 2013 and walked out uncut.",             "subject": "guy_short",         "show": ["barber", "chair"], "nouns": [{ "word": "barber", "n": 1, "show": "barber" }, { "word": "2013", "n": 1, "show": "2013" }] },
+    { "words": [9, 19],    "text": "A guy told his barber in 2013 and walked out uncut.",             "subject": "barber",            "show": ["guy_short", "chair"], "nouns": [{ "word": "barber", "n": 1, "show": "barber" }, { "word": "2013", "n": 1, "show": "2013" }] },
     { "words": [20, 29],   "text": "GTA V had just launched, so he figured three years.",             "subject": "desk",              "show": ["gta", "guy_short"], "nouns": [{ "word": "launched", "n": 1, "show": "desk" }] },
     { "words": [30, 41],   "text": "By 2016, it covered his ears, and the barber called him Rapunzel.","subject": "guy_ears",         "show": ["barber", "ears"],  "nouns": [{ "word": "ears", "n": 1, "show": "ears" }, { "word": "barber", "n": 2, "show": "barber" }] },
     { "words": [42, 47],   "text": "By 2019, it covered his controller.",                             "subject": "guy_shoulders",     "show": ["controller", "desk"], "nouns": [{ "word": "controller", "n": 1, "show": "controller" }] },
     { "words": [48, 53],   "text": "His boss handed him a hairnet.",                                  "subject": "boss",              "show": ["hairnet", "counter"], "nouns": [{ "word": "boss", "n": 1, "show": "boss" }, { "word": "hairnet", "n": 1, "show": "hairnet" }] },
     { "words": [54, 55],   "text": "Wear it.",                                                        "subject": "boss",              "show": ["hairnet"],         "nouns": [] },
-    { "words": [56, 62],   "text": "His mom left scissors on his pillow.",                            "subject": "pillow",            "show": ["scissors", "mom"], "nouns": [{ "word": "scissors", "n": 1, "show": "scissors" }, { "word": "pillow", "n": 1, "show": "pillow" }] },
+    { "words": [56, 62],   "text": "His mom left scissors on his pillow.",                            "subject": "mom",               "show": ["pillow", "scissors"], "nouns": [{ "word": "scissors", "n": 1, "show": "scissors" }, { "word": "pillow", "n": 1, "show": "pillow" }] },
     { "words": [63, 66],   "text": "Still, he never explained.",                                      "subject": "guy_shoulders",     "show": ["desk"],            "nouns": [] },
     { "words": [67, 70],   "text": "He just kept brushing.",                                          "subject": "guy_shoulders",     "show": ["hairbrush"],       "nouns": [{ "word": "brushing", "n": 1, "show": "hairbrush" }] },
     { "words": [71, 82],   "text": "The game was promised for 2025, so the barber sharpened his scissors.", "subject": "game_window", "show": ["barber", "scissors"], "nouns": [{ "word": "2025", "n": 1, "show": "2025" }, { "word": "barber", "n": 3, "show": "barber" }, { "word": "scissors", "n": 2, "show": "scissors" }] },
@@ -619,7 +635,7 @@
     { "at": ["promised", 1, 0], "look": "warm" },
     { "at": 775,                "look": "gold" },
     { "at": ["November", 1, 0], "look": "gold" },
-    { "at": ["smiled", 1, 0],   "look": "gold" },
+    { "at": ["Each", 2, 0],     "look": "gold" },
     { "at": 1183,               "look": "blue" },
     { "at": ["Snip", 1, 0],     "look": "blue" },
     { "at": 1472,               "look": "gold" },

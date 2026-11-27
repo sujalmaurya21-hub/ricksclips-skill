@@ -101,31 +101,36 @@ export function build(THREE, scene, film, ctx) {
     }
   }
 
-  // Materials — vivid saturated colours from day one (LOOK_BIBLE.md, CB_RULES 11c)
-  const matRoad      = relief ? relief('cobble', isNight ? '#3c527a' : '#4e586a', { size: 2.2 }) : toon(isNight ? '#3c527a' : '#4e586a');
-  const matSidewalk  = relief ? relief('tile', isNight ? '#5274ad' : isGolden ? '#d67840' : '#e2884f', { size: 1.5 }) : toon(isNight ? '#5274ad' : '#e2884f');
-  const matCurb      = relief ? relief('stone', isNight ? '#6886ba' : '#d6cfc0', { size: 1.4 }) : toon('#d6cfc0');
-  const matBrickWarm = relief ? relief('brick', isNight ? '#5c7eb5' : isGolden ? '#e69e4e' : '#f6d696', { size: 1.1 }) : toon('#f6d696');
-  const matBrickGame = relief ? relief('brick', isNight ? '#4c6da6' : isGolden ? '#d68248' : '#5688c4', { size: 1.1 }) : toon('#5688c4');
-  const matMintTrim  = relief ? relief('wood', isNight ? '#4b9290' : '#52bd9f', { size: 1.8 }) : toon('#52bd9f');
-  const matBedWall   = toon(isNight ? '#4e6fa6' : '#78addb');
-  const matShopWall  = toon(isNight ? '#6e84ab' : '#f6ecd6');
-  const matCeilingIn = toon(isNight ? '#5a74a0' : '#fbf4e4');
-  const matOak       = relief ? relief('wood', isNight ? '#a87844' : '#d4954c', { size: 1.6 }) : toon('#d4954c');
-  const matWalnut    = relief ? relief('wood', isNight ? '#7d5232' : '#784c2b', { size: 1.5 }) : toon('#784c2b');
-  const matRoof      = relief ? relief('tile', isNight ? '#324872' : '#425678', { size: 1.6 }) : toon('#425678');
-  // A4 Barber chair: warm cognac-tan saddle leather (NEVER flat jet-black, ZERO red!)
-  const matLeather   = toon('#9a5d36');
-  const matPiping    = toon('#c68854');
-  const matTuft      = toon('#5a321b');
+  // Materials — vivid saturated colours from day one (LOOK_BIBLE.md, CB_RULES 11c + 6b)
+  if (isNight) {
+    // CB_RULES 6b: night haze lifts darkest tones to >= 0.08 while keeping night deep blue and readable
+    scene.fog = new THREE.Fog('#4674bc', 10.0, 58.0);
+    scene.add(new THREE.AmbientLight('#82aef0', 0.55));
+  }
+  const matRoad      = relief ? relief('cobble', isNight ? '#4a689c' : '#4e586a', { size: 2.2 }) : toon(isNight ? '#4a689c' : '#4e586a');
+  const matSidewalk  = relief ? relief('tile', isNight ? '#628ac9' : isGolden ? '#d67840' : '#e2884f', { size: 1.5 }) : toon(isNight ? '#628ac9' : '#e2884f');
+  const matCurb      = relief ? relief('stone', isNight ? '#7698ce' : '#d6cfc0', { size: 1.4 }) : toon('#d6cfc0');
+  const matBrickWarm = relief ? relief('brick', isNight ? '#688ec9' : isGolden ? '#e69e4e' : '#f6d288', { size: 1.1 }) : toon('#f6d288');
+  const matBrickGame = relief ? relief('brick', isNight ? '#5c84c4' : isGolden ? '#d68248' : '#4c82c4', { size: 1.1 }) : toon('#4c82c4');
+  const matMintTrim  = relief ? relief('wood', isNight ? '#56a6a4' : '#48ba9a', { size: 1.8 }) : toon('#48ba9a');
+  const matBedWall   = toon(isNight ? '#5c84c8' : '#74aee0');
+  const matShopWall  = toon(isNight ? '#82a0d6' : '#f5dfa8');
+  const matCeilingIn = toon(isNight ? '#7090c8' : '#f6e2b4');
+  const matOak       = relief ? relief('wood', isNight ? '#be8a4c' : '#db9038', { size: 1.6 }) : toon('#db9038');
+  const matWalnut    = relief ? relief('wood', isNight ? '#90623c' : '#80502c', { size: 1.5 }) : toon('#80502c');
+  const matRoof      = relief ? relief('tile', isNight ? '#3c5888' : '#425678', { size: 1.6 }) : toon('#425678');
+  // A4 Barber chair: rich cognac-tan saddle leather (NEVER flat jet-black, ZERO red!)
+  const matLeather   = toon('#b4642e');
+  const matPiping    = toon('#e29a58');
+  const matTuft      = toon('#643a22');
   const matIndigo    = toon('#365794');
   const matPillow    = toon('#fbf9f3');
-  const matNavy      = toon('#22365c');
-  const matCream     = toon('#f8f2e6');
-  const matIron      = pbr ? pbr.metal('iron', { color: '#3b4556' }) : toon('#3b4556');
+  const matNavy      = toon('#284476');
+  const matCream     = toon('#f8eed8');
+  const matIron      = pbr ? pbr.metal('iron', { color: '#465266' }) : toon('#465266');
   const matSteel     = pbr ? pbr.metal('steel', { color: '#dce6f4', rough: 0.22 }) : toon('#dce6f4');
-  const matBrass     = pbr ? pbr.metal('brass', { color: '#eab844' }) : toon('#eab844');
-  const matGlass     = new THREE.MeshStandardMaterial({ color: isNight ? '#82a8e8' : '#bfe2ff', transparent: true, opacity: 0.22, roughness: 0.12, metalness: 0.12, depthWrite: false });
+  const matBrass     = pbr ? pbr.metal('brass', { color: '#f0be38' }) : toon('#f0be38');
+  const matGlass     = new THREE.MeshStandardMaterial({ color: isNight ? '#8eb4f0' : '#bfe2ff', transparent: true, opacity: 0.22, roughness: 0.12, metalness: 0.12, depthWrite: false });
   const matBulb      = new THREE.MeshBasicMaterial({ color: '#fff4d4', toneMapped: false });
 
   const root = new THREE.Group();
@@ -168,7 +173,7 @@ export function build(THREE, scene, film, ctx) {
   const checkTex = canvasTex(THREE, 512, 512, (c, W, H) => {
     const n = 8, s = W / n;
     for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) {
-      c.fillStyle = (i + j) % 2 === 0 ? (isNight ? '#a8bce0' : '#fbf6eb') : (isNight ? '#415d8c' : '#4f739e');
+      c.fillStyle = (i + j) % 2 === 0 ? (isNight ? '#b8d0f4' : '#fcf0d2') : (isNight ? '#4e76b8' : '#2d6bc4');
       c.fillRect(i * s, j * s, s, s);
     }
   });
@@ -197,18 +202,21 @@ export function build(THREE, scene, film, ctx) {
   addBox(barber, 8.2, 6.4, 0.30, -8.0, 3.1, 3.85, matRoof, 'barber_ceiling_roof', 'roof', { cast: false, recv: false });
   addBox(barber, 7.6, 0.85, 0.18, -8.0, -0.40, 3.05, matNavy, 'barber_awning_canopy', 'cloth', { rx: 0.26, cast: false });
 
-  // Interior lighting (A3: bright warm daylight fill in day/golden, lifted moon bounce + warm lamp pool at night)
+  // Interior lighting (A3 + Stage 4 Fix: bright warm daylight fill, lifted night floor & moon bounce)
   if (!isNight) {
     const bFill = new THREE.PointLight(isGolden ? '#ffd699' : '#fff4de', 2.8, 14.0, 1.1);
     bFill.position.copy(B2T([-8.0, 2.0, 2.75]));
     barber.add(bFill);
   } else {
-    const bMoon = new THREE.PointLight('#749ee8', 2.4, 14.0, 1.1);
-    bMoon.position.copy(B2T([-8.0, 1.2, 2.60]));
+    const bMoon = new THREE.PointLight('#90bef8', 3.4, 15.0, 1.0);
+    bMoon.position.copy(B2T([-8.0, 0.8, 2.35]));
     barber.add(bMoon);
-    const pLight = new THREE.PointLight('#ffd480', 4.8, 12.0, 1.2);
-    pLight.position.copy(B2T([-8.0, 2.8, 2.65]));
+    const pLight = new THREE.PointLight('#ffdc8e', 5.2, 13.0, 1.1);
+    pLight.position.copy(B2T([-8.0, 2.8, 2.55]));
     barber.add(pLight);
+    const bFloor = new THREE.PointLight('#ffdca8', 3.4, 10.0, 1.0);
+    bFloor.position.copy(B2T([-8.0, 1.7, 1.25]));
+    barber.add(bFloor);
   }
 
   const barberSign = canvasPlane(THREE, 4.6, 0.64, 'BARBER SHOP', (c, W, H) => {
@@ -294,7 +302,7 @@ export function build(THREE, scene, film, ctx) {
   addBox(barber, 5.2, 0.62, 0.88, -8.0, 5.62, 0.03, matOak, 'barber_back_counter', 'wood');
   addBox(barber, 5.3, 0.68, 0.06, -8.0, 5.62, 0.91, matCream, 'barber_counter_marble', 'stone');
   addBox(barber, 2.20, 0.08, 1.48, -8.35, 5.91, 1.18, matWalnut, 'barber_mirror_frame', 'wood');
-  addBox(barber, 1.98, 0.04, 1.28, -8.35, 5.87, 1.28, toon('#d8ebfa'), 'barber_mirror_glass', 'glass', { cast: false });
+  addBox(barber, 1.98, 0.04, 1.28, -8.35, 5.87, 1.28, toon(isNight ? '#96bef2' : '#9ed0f8'), 'barber_mirror_glass', 'glass', { cast: false });
   addCyl(barber, 0.065, 0.065, 0.24, 12, -9.4, 5.55, 0.97, toon('#3aa8e6'), 'barber_jar_blue', 'glass');
   addCyl(barber, 0.055, 0.055, 0.20, 12, -9.15, 5.55, 0.97, toon('#eab842'), 'barber_tonic_amber', 'glass');
   addCyl(barber, 0.048, 0.048, 0.18, 12, -8.92, 5.55, 0.97, toon('#52bd9f'), 'barber_tonic_mint', 'glass');
@@ -322,18 +330,19 @@ export function build(THREE, scene, film, ctx) {
   barber.add(barberCal);
   let lastCalYear = initCalYear;
 
-  // Floor mound of 13 years of cut hair (shown in night_cut preview or from Y9 f1291 onward)
+  // Floor mound of 13 years of cut hair (lifted indigo-charcoal hair shading so night floor never crushes black)
   const hairMound = new THREE.Group();
   hairMound.name = 'barber_hair_mound';
   hairMound.visible = state === 'night_cut';
   barber.add(hairMound);
-  const matHairPile = toon('#2a222b');
-  const pileOffsets = [[-8.0, 2.95, 1.38, 0.24], [-7.1, 2.25, 0.78, 0.18], [-8.9, 2.20, 0.82, 0.19], [-8.2, 3.75, 0.72, 0.16], [-7.4, 3.55, 0.65, 0.15]];
+  const matHairPile = toon(isNight ? '#4c405c' : '#3a2e3f');
+  const matHairHi   = toon(isNight ? '#66567a' : '#52445c');
+  const pileOffsets = [[-8.0, 2.95, 1.04, 0.22], [-7.25, 2.35, 0.62, 0.16], [-8.75, 2.35, 0.64, 0.17], [-8.2, 3.65, 0.62, 0.15], [-7.45, 3.55, 0.56, 0.14]];
   pileOffsets.forEach(([px, py, rad, h], idx) => {
-    const m = new THREE.Mesh(new THREE.SphereGeometry(rad, 16, 10), matHairPile);
+    const m = new THREE.Mesh(new THREE.SphereGeometry(rad, 16, 10), idx % 2 === 0 ? matHairPile : matHairHi);
     m.name = `floor_hair_mound_${idx}`;
     m.userData.role = 'cloth';
-    m.scale.set(1.0, h / rad, 0.92);
+    m.scale.set(1.0, h / rad, 0.90);
     m.position.copy(B2T([px, py, 0.06]));
     hairMound.add(m);
   });
@@ -372,14 +381,14 @@ export function build(THREE, scene, film, ctx) {
   addBox(bedroom, 7.4, 5.9, 0.06, -0.2, 3.1, 3.79, matCeilingIn, 'bedroom_ceiling_liner', 'plaster', { cast: false, recv: false });
   addBox(bedroom, 7.8, 6.4, 0.30, -0.2, 3.1, 3.85, matRoof, 'bedroom_ceiling_roof', 'roof', { cast: false, recv: false });
 
-  // Interior bedroom light (A3)
+  // Interior bedroom light (A3 + Stage 4 Fix)
   if (!isNight) {
     const bdFill = new THREE.PointLight(isGolden ? '#ffd89e' : '#fff5e0', 2.8, 14.0, 1.1);
     bdFill.position.copy(B2T([0.1, 2.0, 2.75]));
     bedroom.add(bdFill);
   } else {
-    const bdMoon = new THREE.PointLight('#749ee8', 2.4, 14.0, 1.1);
-    bdMoon.position.copy(B2T([0.1, 1.6, 2.65]));
+    const bdMoon = new THREE.PointLight('#8cb8f8', 3.4, 15.0, 1.0);
+    bdMoon.position.copy(B2T([0.1, 1.4, 2.55]));
     bedroom.add(bdMoon);
   }
 
@@ -493,10 +502,10 @@ export function build(THREE, scene, film, ctx) {
     paidLbl.position.copy(B2T([-0.32, 4.75, 0.16]));
     bedroom.add(paidLbl);
 
-    const bedLight = new THREE.PointLight('#ffd480', 4.6, 12.0, 1.2);
+    const bedLight = new THREE.PointLight('#ffda8c', 5.0, 12.5, 1.1);
     bedLight.position.copy(B2T([-2.70, 4.85, 1.35]));
     bedroom.add(bedLight);
-    const tvBounce = new THREE.PointLight('#a4d2ff', 3.4, 10.0, 1.2);
+    const tvBounce = new THREE.PointLight('#b4dcff', 4.2, 11.5, 1.0);
     tvBounce.position.copy(B2T([0.85, 4.35, 1.30]));
     bedroom.add(tvBounce);
   }
@@ -646,9 +655,12 @@ export function build(THREE, scene, film, ctx) {
   gameStore.add(posterSub);
 
   if (isNight) {
-    const winLight = new THREE.PointLight('#ffd480', 3.4, 9.5, 1.3);
-    winLight.position.copy(B2T([9.8, -1.0, 2.2]));
+    const winLight = new THREE.PointLight('#ffde96', 4.6, 12.0, 1.0);
+    winLight.position.copy(B2T([9.8, -1.6, 2.1]));
     gameStore.add(winLight);
+    const sideMoon = new THREE.PointLight('#9bc4ff', 3.6, 16.0, 1.0);
+    sideMoon.position.copy(B2T([10.4, -3.8, 2.5]));
+    gameStore.add(sideMoon);
   }
 
   // ===================================================================================

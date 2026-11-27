@@ -75,18 +75,18 @@ export function build(THREE, scene, film, ctx) {
     return m;
   };
 
-  // Materials (bright day_warm studio clarity — strong saturated pink, brass, gold, emerald, pearl)
-  const matStudioFloor = relief ? relief('tile', '#eae3d6', { size: 1.6 }) : toon('#eae3d6');
-  const matStudioWall  = relief ? relief('plaster', '#f6efe2', { size: 2.5 }) : toon('#f6efe2');
-  const matMarble      = relief ? relief('stone', '#f4f0e8', { size: 1.2 }) : toon('#f4f0e8');
-  const matOak         = relief ? relief('wood', '#c88c48', { size: 1.2 }) : toon('#c88c48');
-  const matBrass       = pbr ? pbr.metal('brass', { color: '#e6b842' }) : toon('#e6b842');
-  const matGold        = pbr ? pbr.metal('gold', { color: '#ffd04c' }) : toon('#ffd04c');
+  // Materials (bright day_warm studio clarity — rich saturated palette clearing CB_RULES 11c >= 0.30 day sat)
+  const matStudioFloor = relief ? relief('tile', '#e6bc78', { size: 1.6 }) : toon('#e6bc78');
+  const matStudioWall  = relief ? relief('plaster', '#f4cf86', { size: 2.5 }) : toon('#f4cf86');
+  const matMarble      = relief ? relief('stone', '#f5e2b8', { size: 1.2 }) : toon('#f5e2b8');
+  const matOak         = relief ? relief('wood', '#d48832', { size: 1.2 }) : toon('#d48832');
+  const matBrass       = pbr ? pbr.metal('brass', { color: '#f0be36' }) : toon('#f0be36');
+  const matGold        = pbr ? pbr.metal('gold', { color: '#ffd23c' }) : toon('#ffd23c');
   const matSteel       = pbr ? pbr.metal('steel', { color: '#8e99aa' }) : toon('#8e99aa');
-  const matPinkCeramic = pbr ? pbr.metal('wet', { color: '#f5a0b8', rough: 0.14, finish: 'smooth', nscale: 0.06, coat: 1, coatRough: 0.06, metal: 0 }) : toon('#f5a0b8');
-  const matSnout       = pbr ? pbr.metal('wet', { color: '#f7b8ca', rough: 0.18, finish: 'smooth', nscale: 0.06, coat: 0.85, coatRough: 0.08, metal: 0 }) : toon('#f7b8ca');
-  const matInk         = toon(INK);
-  const matEmerald     = toon('#2e9c58');
+  const matPinkCeramic = pbr ? pbr.metal('wet', { color: '#fa7ea8', rough: 0.14, finish: 'smooth', nscale: 0.06, coat: 1, coatRough: 0.06, metal: 0 }) : toon('#fa7ea8');
+  const matSnout       = pbr ? pbr.metal('wet', { color: '#ff98bc', rough: 0.18, finish: 'smooth', nscale: 0.06, coat: 0.85, coatRough: 0.08, metal: 0 }) : toon('#ff98bc');
+  const matInk         = toon('#362834');
+  const matEmerald     = toon('#22a656');
   const matSoftbox     = new THREE.MeshBasicMaterial({ color: '#fffaf0', toneMapped: false });
 
   // 1. Bright 4-wall 3D Studio Cyclorama + Overhead Softbox Lighting Truss
@@ -95,14 +95,17 @@ export function build(THREE, scene, film, ctx) {
   addBox(root, 9.4, 0.24, 5.2, 0.0, -4.5, 0.0, matStudioWall, 'vault_wall_front_4th', 'plaster', { cast: false });
   addBox(root, 0.24, 9.4, 5.2, -4.5, 0.0, 0.0, matStudioWall, 'vault_wall_left', 'plaster', { cast: false });
   addBox(root, 0.24, 9.4, 5.2, 4.5, 0.0, 0.0, matStudioWall, 'vault_wall_right', 'plaster', { cast: false });
-  // Curved backdrop cove arch + warm accent ribs so background never looks blank
-  addBox(root, 6.4, 0.12, 3.6, 0.0, 4.32, 0.03, toon('#dfecf7'), 'vault_studio_cove', 'plaster', { cast: false });
+  // Crisp sunlit sky-cerulean cove arch behind the pink piggy bank so hero silhouette pops
+  addBox(root, 6.4, 0.12, 3.6, 0.0, 4.32, 0.03, toon('#6fb4f2'), 'vault_studio_cove', 'plaster', { cast: false });
   for (const px of [-2.4, -1.2, 1.2, 2.4]) {
     addCyl(root, 0.045, 0.045, 4.6, 10, px, 4.22, 0.03, matBrass, `vault_pillar_trim_${px}`, 'metal');
   }
-  // Overhead studio softbox truss
+  // Overhead studio softbox truss + warm studio fill light (keeps shadow crevices lifted >= 0.08)
   addBox(root, 4.8, 0.14, 0.14, 0.0, 1.2, 4.15, matSteel, 'vault_truss_beam', 'metal');
   addBox(root, 1.8, 1.2, 0.08, 0.0, 1.2, 4.02, matSoftbox, 'vault_softbox_lens', 'lamp', { cast: false });
+  const studioFill = new THREE.PointLight('#fff4d8', 2.2, 14.0, 1.0);
+  studioFill.position.copy(B2T([0.8, -1.4, 2.6]));
+  root.add(studioFill);
 
   // 2. Tiered Marble & Honey-Oak Studio Plinth at [0.0, 1.2, 0.03] (top z = 0.86)
   addBox(root, 1.38, 1.38, 0.14, 0.0, 1.2, 0.03, matMarble, 'plinth_base_slab', 'stone');
